@@ -64,6 +64,12 @@ export default async function TopicPage({ params }: TopicPageProps) {
     .order("problem_order");
 
   const problems = (data ?? []) as Problem[];
+  const difficultyGroups = (["Easy", "Medium", "Hard"] as const)
+    .map((difficulty) => ({
+      difficulty,
+      problems: problems.filter((problem) => problem.difficulty === difficulty),
+    }))
+    .filter((group) => group.problems.length > 0);
 
   return (
     <main className="app-shell">
@@ -87,20 +93,27 @@ export default async function TopicPage({ params }: TopicPageProps) {
           <p>Return to the roadmap and try again.</p>
         </section>
       ) : problems.length ? (
-        <ol className="problem-list">
-          {problems.map((problem) => (
-            <li className="problem-row" key={problem.id}>
-              <span className="problem-order">{problem.problem_order.toString().padStart(2, "0")}</span>
-              <div className="problem-info">
-                <a href={problem.url} rel="noreferrer" target="_blank">{problem.title}</a>
-                <span className="problem-source">{problem.source}</span>
-              </div>
-              <span className={`difficulty difficulty-${problem.difficulty.toLowerCase()}`}>
-                {problem.difficulty}
-              </span>
-            </li>
+        <div className="problem-groups">
+          {difficultyGroups.map((group) => (
+            <section aria-labelledby={`difficulty-${group.difficulty.toLowerCase()}`} className="problem-group" key={group.difficulty}>
+              <h2 id={`difficulty-${group.difficulty.toLowerCase()}`} className={`difficulty-heading difficulty-${group.difficulty.toLowerCase()}`}>
+                {group.difficulty}
+                <span>{group.problems.length} {group.problems.length === 1 ? "problem" : "problems"}</span>
+              </h2>
+              <ol className="problem-list">
+                {group.problems.map((problem) => (
+                  <li className="problem-row" key={problem.id}>
+                    <span className="problem-order">{problem.problem_order.toString().padStart(2, "0")}</span>
+                    <div className="problem-info">
+                      <a href={problem.url} rel="noreferrer" target="_blank">{problem.title}</a>
+                      <span className="problem-source">{problem.source}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
           ))}
-        </ol>
+        </div>
       ) : (
         <p className="catalog-message">No problems have been added to this topic yet.</p>
       )}

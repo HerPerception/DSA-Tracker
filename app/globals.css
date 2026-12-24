@@ -316,6 +316,32 @@ h1 {
   font-size: 0.9rem;
 }
 
+.problem-groups {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.problem-group {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.difficulty-heading {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  font-size: 1rem;
+}
+
+.difficulty-heading span {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .problem-list {
   margin: 0;
   padding: 0;
@@ -328,7 +354,7 @@ h1 {
 
 .problem-row {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
   min-height: 4.5rem;
@@ -364,13 +390,6 @@ h1 {
   font-size: 0.78rem;
 }
 
-.difficulty {
-  padding: 0.3rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
 .difficulty-easy {
   background: #e9f4e9;
   color: #28633c;
@@ -400,11 +419,6 @@ h1 {
     grid-template-columns: 1.8rem minmax(0, 1fr);
     gap: 0.7rem;
     padding: 0.8rem;
-  }
-
-  .problem-row .difficulty {
-    grid-column: 2;
-    justify-self: start;
   }
 }
 
