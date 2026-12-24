@@ -150,6 +150,264 @@ h1 {
   line-height: 1.5;
 }
 
+.app-shell {
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 1.25rem 0 5rem;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-link {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.app-header .sign-out-button {
+  min-height: 2.4rem;
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.88rem;
+}
+
+.roadmap-intro,
+.topic-intro {
+  max-width: 52rem;
+  padding: clamp(2.5rem, 7vw, 5rem) 0 2rem;
+}
+
+.roadmap-intro h1,
+.topic-intro h1,
+.catalog-message h1 {
+  max-width: 18ch;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  line-height: 1.04;
+}
+
+.roadmap-phases {
+  display: grid;
+  gap: 3rem;
+}
+
+.roadmap-phase {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.phase-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+
+.phase-heading h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+}
+
+.phase-number,
+.topic-order {
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.topic-card {
+  display: flex;
+  min-height: 12.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.topic-card:hover {
+  transform: translateY(-2px);
+  border-color: #9bb9a6;
+  box-shadow: 0 0.8rem 2rem rgb(29 42 37 / 7%);
+}
+
+.topic-card:focus-visible,
+.problem-info a:focus-visible,
+.back-link:focus-visible,
+.breadcrumbs a:focus-visible {
+  outline: 3px solid #8cbba1;
+  outline-offset: 3px;
+}
+
+.topic-card h3 {
+  margin: 0.65rem 0 0;
+  font-size: 1.2rem;
+}
+
+.topic-card p {
+  margin: 0.55rem 0 1.2rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.topic-open {
+  margin-top: auto;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.catalog-message {
+  max-width: 52rem;
+  margin-top: 2rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--card);
+}
+
+.catalog-message h1,
+.catalog-message h2 {
+  margin: 0;
+}
+
+.catalog-message .intro {
+  margin-top: 1rem;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.breadcrumbs a,
+.back-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.problem-count {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.problem-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--card);
+  list-style: none;
+}
+
+.problem-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.8rem 1.2rem;
+}
+
+.problem-row + .problem-row {
+  border-top: 1px solid var(--line);
+}
+
+.problem-order {
+  color: #7a8981;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.problem-info {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.problem-info a {
+  width: fit-content;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.problem-source {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.difficulty {
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.difficulty-easy {
+  background: #e9f4e9;
+  color: #28633c;
+}
+
+.difficulty-medium {
+  background: #fff3d7;
+  color: #765410;
+}
+
+.difficulty-hard {
+  background: #fbe6e3;
+  color: #923b33;
+}
+
+@media (max-width: 42rem) {
+  .topic-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .phase-heading {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .problem-row {
+    grid-template-columns: 1.8rem minmax(0, 1fr);
+    gap: 0.7rem;
+    padding: 0.8rem;
+  }
+
+  .problem-row .difficulty {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 @media (max-width: 32rem) {
   .page-shell {
     padding: 1rem;
