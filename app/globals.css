@@ -342,6 +342,17 @@ h1 {
   font-weight: 600;
 }
 
+.submission-confirmation {
+  width: fit-content;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.6rem;
+  background: #e9f4e9;
+  color: #28633c;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
 .problem-list {
   margin: 0;
   padding: 0;
@@ -406,9 +417,19 @@ h1 {
   color: #28633c;
 }
 
+.problem-status-submitted {
+  background: #e4edf8;
+  color: #2c5278;
+}
+
 .problem-status-not-started {
   background: #eef1ed;
   color: var(--muted);
+}
+
+.problem-status-unavailable {
+  background: #fbe6e3;
+  color: #923b33;
 }
 
 .problem-open-button {
@@ -429,6 +450,98 @@ h1 {
   color: var(--muted);
   cursor: not-allowed;
   text-decoration: none;
+}
+
+.defence-intro {
+  max-width: 54rem;
+  padding: clamp(2rem, 6vw, 4rem) 0 1.5rem;
+}
+
+.defence-intro h1 {
+  max-width: 22ch;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  line-height: 1.08;
+}
+
+.defence-form,
+.submitted-defence {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 54rem;
+}
+
+.defence-field,
+.defence-answer {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--card);
+}
+
+.defence-field label,
+.defence-answer h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.defence-field p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.defence-field textarea {
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.75rem;
+  border: 1px solid #b8c5bb;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.defence-field textarea:focus-visible {
+  outline: 3px solid #8cbba1;
+  outline-offset: 2px;
+}
+
+.defence-field textarea[name="code"],
+.defence-answer pre {
+  min-height: 16rem;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.88rem;
+  tab-size: 2;
+}
+
+.defence-answer p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.defence-answer pre {
+  max-height: 32rem;
+  margin: 0;
+  overflow: auto;
+  padding: 0.85rem;
+  border-radius: 0.55rem;
+  background: #f2f4f1;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.defence-form .sign-in-button {
+  margin-top: 0;
 }
 
 .difficulty-easy {

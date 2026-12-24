@@ -8,7 +8,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 
 type TopicPageProps = {
   params: Promise<{ topicSlug: string }>;
-  searchParams: Promise<{ start?: string }>;
+  searchParams: Promise<{ start?: string; submitted?: string }>;
 };
 
 type Problem = {
@@ -77,6 +77,13 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
     .select("problem_id")
     .eq("person_id", personId);
   const startedProblemIds = new Set((startedRows ?? []).map((row) => row.problem_id));
+  const { data: defenceRows, error: defencesError } = await supabase
+    .from("defences")
+    .select("id, problem_id, created_at")
+    .eq("person_id", personId)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
+  const submittedProblemIds = new Set((defenceRows ?? []).map((row) => row.problem_id));
   const difficultyGroups = (["Easy", "Medium", "Hard"] as const)
     .map((difficulty) => ({
       difficulty,
@@ -103,10 +110,20 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
       {query.start === "error" ? (
         <p className="form-message" role="alert">We couldn’t record that start. Please try again.</p>
       ) : null}
+      {query.submitted === "1" ? (
+        <p className="submission-confirmation" role="status">Your defence has been submitted.</p>
+      ) : null}
 
       {startedError ? (
         <section className="catalog-message" role="alert">
           <h2>Problem tracking needs setup.</h2>
+          <p>Apply the latest SQL migration from <code>supabase/migrations</code> in your Supabase project, then reload this page.</p>
+        </section>
+      ) : null}
+
+      {defencesError ? (
+        <section className="catalog-message" role="alert">
+          <h2>Defence tracking needs setup.</h2>
           <p>Apply the latest SQL migration from <code>supabase/migrations</code> in your Supabase project, then reload this page.</p>
         </section>
       ) : null}
@@ -129,19 +146,29 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
                   <li className="problem-row" key={problem.id}>
                     <span className="problem-order">{problem.problem_order.toString().padStart(2, "0")}</span>
                     <div className="problem-info">
-                    <span className="problem-title">{problem.title}</span>
-                    <div className="problem-meta">
-                      <span className="problem-source">{problem.source}</span>
-                      <span className={`problem-status ${startedProblemIds.has(problem.id) ? "problem-status-started" : "problem-status-not-started"}`}>
-                        {startedProblemIds.has(problem.id) ? "Started" : "Not started"}
-                      </span>
-                    </div>
-                    <form action={startProblemAction}>
-                      <input name="problemId" type="hidden" value={problem.id} />
-                      <button className="problem-open-button" disabled={Boolean(startedError)} type="submit">
-                        {startedProblemIds.has(problem.id) ? "Open again" : "Start and open"}
-                      </button>
-                    </form>
+                      <span className="problem-title">{problem.title}</span>
+                      <div className="problem-meta">
+                        <span className="problem-source">{problem.source}</span>
+                        <span className={`problem-status ${statusClass(Boolean(startedError), Boolean(defencesError), startedProblemIds.has(problem.id), submittedProblemIds.has(problem.id))}`}>
+                          {problemStatus(Boolean(startedError), Boolean(defencesError), startedProblemIds.has(problem.id), submittedProblemIds.has(problem.id))}
+                        </span>
+                      </div>
+                      {startedError ? (
+                        <button className="problem-open-button" disabled type="button">Start unavailable</button>
+                      ) : submittedProblemIds.has(problem.id) ? (
+                        <Link className="problem-open-button" href={`/problems/${problem.id}/defence`}>View your defence</Link>
+                      ) : startedProblemIds.has(problem.id) ? (
+                        defencesError ? (
+                          <button className="problem-open-button" disabled type="button">Defence unavailable</button>
+                        ) : (
+                          <Link className="problem-open-button" href={`/problems/${problem.id}/defence`}>Submit defence</Link>
+                        )
+                      ) : (
+                        <form action={startProblemAction}>
+                          <input name="problemId" type="hidden" value={problem.id} />
+                          <button className="problem-open-button" type="submit">Start and open</button>
+                        </form>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -154,6 +181,18 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
       )}
     </main>
   );
+}
+
+function problemStatus(startError: boolean, defenceError: boolean, isStarted: boolean, isSubmitted: boolean) {
+  if (startError || (defenceError && isStarted)) return "Unavailable";
+  if (isSubmitted) return "Submitted";
+  return isStarted ? "Started" : "Not started";
+}
+
+function statusClass(startError: boolean, defenceError: boolean, isStarted: boolean, isSubmitted: boolean) {
+  if (startError || (defenceError && isStarted)) return "problem-status-unavailable";
+  if (isSubmitted) return "problem-status-submitted";
+  return isStarted ? "problem-status-started" : "problem-status-not-started";
 }
 
 function PageHeader() {
