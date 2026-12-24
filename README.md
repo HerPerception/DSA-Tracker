@@ -25,9 +25,13 @@ npm run dev
 
 Copy `.env.example` to `.env.local` and add your Supabase project URL and publishable key. In Supabase Auth settings, disable public sign-ups and create the two user accounts manually. Use only the publishable key here; never put a secret or service-role key in a `NEXT_PUBLIC_` variable. For local invitation setup, set the Supabase Auth Site URL to `http://localhost:3000/invite` and add `http://localhost:3000/**` to the allowed redirect URLs. Open <http://localhost:3000> to view the app.
 
+## Database setup
+
+Apply the SQL file in `supabase/migrations` to your Supabase project before opening the topic roadmap. In the Supabase Dashboard, open **SQL Editor**, create a query, paste the migration contents, and run it. The migration creates the shared topic and problem catalog, seeds 140 problems, and gives signed-in users read-only access.
+
 ## Status
 
-Email and password sign-in is in place. Topic and problem tracking features are not built yet.
+Email and password sign-in, the topic roadmap, and the problem catalog are in place. Per-person progress, defences, reviews, and topic unlocking are not built yet.
 
 ## Documents
 
