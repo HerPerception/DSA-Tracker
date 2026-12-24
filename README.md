@@ -27,11 +27,11 @@ Copy `.env.example` to `.env.local` and add your Supabase project URL and publis
 
 ## Database setup
 
-Apply each unapplied SQL file in `supabase/migrations` to your Supabase project, in filename order. In the Supabase Dashboard, open **SQL Editor**, create a query, paste one migration's contents, and run it before moving to the next. The migrations create the shared topic and problem catalog, seed 140 problems, and add private per-person problem-start tracking.
+Apply each unapplied SQL file in `supabase/migrations` to your Supabase project, in filename order. In the Supabase Dashboard, open **SQL Editor**, create a query, paste one migration's contents, and run it before moving to the next. The migrations create the shared topic and problem catalog, seed 140 problems, and add private problem-start and defence submissions.
 
 ## Status
 
-Email and password sign-in, the topic roadmap, the problem catalog, and per-person problem-start tracking are in place. Defence submissions, reviews, full progress, and topic unlocking are not built yet.
+Email and password sign-in, the topic roadmap, the problem catalog, per-person problem-start tracking, and defence submissions are in place. Reviews, accepted status, full progress, and topic unlocking are not built yet.
 
 ## Documents
 
