@@ -2,11 +2,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { signOutAction } from "@/app/actions/auth";
+import { startProblemAction } from "@/app/actions/problems";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
 type TopicPageProps = {
   params: Promise<{ topicSlug: string }>;
+  searchParams: Promise<{ start?: string }>;
 };
 
 type Problem = {
@@ -18,9 +20,9 @@ type Problem = {
   url: string;
 };
 
-export default async function TopicPage({ params }: TopicPageProps) {
+export default async function TopicPage({ params, searchParams }: TopicPageProps) {
   await connection();
-  const { topicSlug } = await params;
+  const [{ topicSlug }, query] = await Promise.all([params, searchParams]);
 
   if (!getSupabaseConfig()) {
     redirect("/login?error=setup");
@@ -30,6 +32,12 @@ export default async function TopicPage({ params }: TopicPageProps) {
   const { data: claims, error: authError } = await supabase.auth.getClaims();
 
   if (authError || !claims?.claims) {
+    redirect("/login");
+  }
+
+  const personId = claims.claims.sub;
+
+  if (typeof personId !== "string") {
     redirect("/login");
   }
 
@@ -64,6 +72,11 @@ export default async function TopicPage({ params }: TopicPageProps) {
     .order("problem_order");
 
   const problems = (data ?? []) as Problem[];
+  const { data: startedRows, error: startedError } = await supabase
+    .from("started")
+    .select("problem_id")
+    .eq("person_id", personId);
+  const startedProblemIds = new Set((startedRows ?? []).map((row) => row.problem_id));
   const difficultyGroups = (["Easy", "Medium", "Hard"] as const)
     .map((difficulty) => ({
       difficulty,
@@ -87,6 +100,17 @@ export default async function TopicPage({ params }: TopicPageProps) {
         <p className="problem-count">{problems.length} practice problems</p>
       </section>
 
+      {query.start === "error" ? (
+        <p className="form-message" role="alert">We couldn’t record that start. Please try again.</p>
+      ) : null}
+
+      {startedError ? (
+        <section className="catalog-message" role="alert">
+          <h2>Problem tracking needs setup.</h2>
+          <p>Apply the latest SQL migration from <code>supabase/migrations</code> in your Supabase project, then reload this page.</p>
+        </section>
+      ) : null}
+
       {problemsError ? (
         <section className="catalog-message" role="alert">
           <h2>We couldn’t load the problems.</h2>
@@ -105,8 +129,19 @@ export default async function TopicPage({ params }: TopicPageProps) {
                   <li className="problem-row" key={problem.id}>
                     <span className="problem-order">{problem.problem_order.toString().padStart(2, "0")}</span>
                     <div className="problem-info">
-                      <a href={problem.url} rel="noreferrer" target="_blank">{problem.title}</a>
+                    <span className="problem-title">{problem.title}</span>
+                    <div className="problem-meta">
                       <span className="problem-source">{problem.source}</span>
+                      <span className={`problem-status ${startedProblemIds.has(problem.id) ? "problem-status-started" : "problem-status-not-started"}`}>
+                        {startedProblemIds.has(problem.id) ? "Started" : "Not started"}
+                      </span>
+                    </div>
+                    <form action={startProblemAction}>
+                      <input name="problemId" type="hidden" value={problem.id} />
+                      <button className="problem-open-button" disabled={Boolean(startedError)} type="submit">
+                        {startedProblemIds.has(problem.id) ? "Open again" : "Start and open"}
+                      </button>
+                    </form>
                     </div>
                   </li>
                 ))}

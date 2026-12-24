@@ -250,7 +250,7 @@ h1 {
 }
 
 .topic-card:focus-visible,
-.problem-info a:focus-visible,
+.problem-open-button:focus-visible,
 .back-link:focus-visible,
 .breadcrumbs a:focus-visible {
   outline: 3px solid #8cbba1;
@@ -376,18 +376,59 @@ h1 {
   gap: 0.25rem;
 }
 
-.problem-info a {
+.problem-title {
   width: fit-content;
   color: var(--ink);
   font-weight: 700;
   line-height: 1.4;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+}
+
+.problem-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .problem-source {
   color: var(--muted);
   font-size: 0.78rem;
+}
+
+.problem-status {
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.problem-status-started {
+  background: #e9f4e9;
+  color: #28633c;
+}
+
+.problem-status-not-started {
+  background: #eef1ed;
+  color: var(--muted);
+}
+
+.problem-open-button {
+  width: fit-content;
+  padding: 0.15rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.problem-open-button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  text-decoration: none;
 }
 
 .difficulty-easy {
