@@ -394,13 +394,21 @@ h1 {
   font-size: 0.78rem;
 }
 
-.started-badge {
+.problem-status {
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
-  background: #e9f4e9;
-  color: #28633c;
   font-size: 0.72rem;
   font-weight: 700;
+}
+
+.problem-status-started {
+  background: #e9f4e9;
+  color: #28633c;
+}
+
+.problem-status-not-started {
+  background: #eef1ed;
+  color: var(--muted);
 }
 
 .problem-open-button {

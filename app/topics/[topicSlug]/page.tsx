@@ -132,7 +132,9 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
                     <span className="problem-title">{problem.title}</span>
                     <div className="problem-meta">
                       <span className="problem-source">{problem.source}</span>
-                      {startedProblemIds.has(problem.id) ? <span className="started-badge">Started</span> : null}
+                      <span className={`problem-status ${startedProblemIds.has(problem.id) ? "problem-status-started" : "problem-status-not-started"}`}>
+                        {startedProblemIds.has(problem.id) ? "Started" : "Not started"}
+                      </span>
                     </div>
                     <form action={startProblemAction}>
                       <input name="problemId" type="hidden" value={problem.id} />
