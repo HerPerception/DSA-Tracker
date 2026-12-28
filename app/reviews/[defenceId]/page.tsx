@@ -125,7 +125,7 @@ export default async function ReviewPage({ params, searchParams }: ReviewPagePro
   const review = rawReview as Review | null;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/">Roadmap</Link>
@@ -220,7 +220,7 @@ function PageHeader() {
 
 function SetupMessage() {
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <section className="catalog-message" role="alert">
         <h1>Review tracking needs setup.</h1>

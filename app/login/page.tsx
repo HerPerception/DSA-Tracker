@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       : null;
 
   return (
-    <main className="page-shell">
+    <main className="page-shell" id="main-content" tabIndex={-1}>
       <section className="welcome-card login-card" aria-labelledby="page-title">
         <p className="eyebrow">Private practice space</p>
         <h1 id="page-title">Sign in</h1>

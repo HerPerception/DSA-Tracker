@@ -79,7 +79,7 @@ export default function AcceptInvitationPage() {
   }
 
   return (
-    <main className="page-shell">
+    <main className="page-shell" id="main-content" tabIndex={-1}>
       <section className="welcome-card login-card" aria-labelledby="page-title">
         <p className="eyebrow">Private practice space</p>
         <h1 id="page-title">Accept invitation</h1>
