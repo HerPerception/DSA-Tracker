@@ -193,20 +193,33 @@ h1 {
   line-height: 1.04;
 }
 
-.roadmap-phases {
+.roadmap-map {
+  position: relative;
   display: grid;
-  gap: 3rem;
+  max-width: 58rem;
+  gap: 2rem;
+  padding-left: 2.75rem;
+}
+
+.roadmap-map::before {
+  position: absolute;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  left: 1.2rem;
+  width: 2px;
+  background: linear-gradient(#8cbba1, #d6ded7 70%, #e8ebe8);
+  content: "";
 }
 
 .roadmap-phase {
+  position: relative;
   display: grid;
-  gap: 1.1rem;
+  gap: 0.85rem;
 }
 
 .phase-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
+  display: grid;
+  gap: 0.25rem;
 }
 
 .phase-heading h2 {
@@ -223,18 +236,52 @@ h1 {
   text-transform: uppercase;
 }
 
-.topic-grid {
+.roadmap-topic-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.topic-card {
-  display: flex;
-  min-height: 12.5rem;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 1.35rem;
+.roadmap-topic-node {
+  position: relative;
+  min-width: 0;
+}
+
+.roadmap-topic-marker {
+  position: absolute;
+  z-index: 1;
+  top: 1.25rem;
+  left: -2rem;
+  width: 1rem;
+  height: 1rem;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: #a7b1a9;
+  box-shadow: 0 0 0 1px #bdc8bf;
+}
+
+.roadmap-topic-node-complete .roadmap-topic-marker {
+  background: #3c8a55;
+  box-shadow: 0 0 0 1px #3c8a55;
+}
+
+.roadmap-topic-node-current .roadmap-topic-marker {
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.roadmap-topic-node-blocked .roadmap-topic-marker {
+  background: #c98a22;
+  box-shadow: 0 0 0 1px #c98a22;
+}
+
+.roadmap-topic-card {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 1rem 1.15rem;
   border: 1px solid var(--line);
   border-radius: 0.85rem;
   background: var(--card);
@@ -243,19 +290,13 @@ h1 {
   transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
-.topic-card:hover {
+a.roadmap-topic-card:hover {
   transform: translateY(-2px);
   border-color: #9bb9a6;
   box-shadow: 0 0.8rem 2rem rgb(29 42 37 / 7%);
 }
 
-.topic-card-locked {
-  border-style: dashed;
-  background: #f4f5f1;
-  color: var(--muted);
-}
-
-.topic-card:focus-visible,
+.roadmap-topic-card:focus-visible,
 .problem-open-button:focus-visible,
 .back-link:focus-visible,
 .breadcrumbs a:focus-visible {
@@ -263,30 +304,60 @@ h1 {
   outline-offset: 3px;
 }
 
-.topic-card h3 {
-  margin: 0.65rem 0 0;
-  font-size: 1.2rem;
+.roadmap-topic-card-locked {
+  border-style: dashed;
+  background: #f4f5f1;
+  color: var(--muted);
 }
 
-.topic-card p {
-  margin: 0.55rem 0 1.2rem;
+.roadmap-topic-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.roadmap-topic-heading h3 {
+  margin: 0.25rem 0 0;
+  font-size: 1.15rem;
+}
+
+.roadmap-topic-summary {
+  margin: 0;
   color: var(--muted);
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   line-height: 1.55;
 }
 
-.topic-open {
-  margin-top: auto;
-  color: var(--accent);
-  font-size: 0.9rem;
+.roadmap-topic-state {
+  padding: 0.32rem 0.55rem;
+  border-radius: 999px;
+  background: #eef1ed;
+  color: var(--muted);
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
-.topic-progress {
+.roadmap-topic-state-complete {
+  background: #dcefe1;
+  color: #205b35;
+}
+
+.roadmap-topic-state-current {
+  background: #e7f0e9;
+  color: #315e40;
+}
+
+.roadmap-topic-state-blocked {
+  background: #fff0d5;
+  color: #765410;
+}
+
+.roadmap-topic-progress {
   display: grid;
   width: 100%;
   gap: 0.4rem;
-  margin: auto 0 1rem;
   color: var(--muted);
   font-size: 0.78rem;
   font-weight: 700;
@@ -307,13 +378,21 @@ h1 {
   transition: width 180ms ease;
 }
 
-.topic-card-locked .topic-progress-track span {
+.roadmap-topic-card-locked .topic-progress-track span {
   background: #9ba69e;
 }
 
-.topic-locked-label {
-  color: var(--muted);
-  font-size: 0.84rem;
+.roadmap-topic-node-complete .topic-progress-track span {
+  background: #3c8a55;
+}
+
+.roadmap-topic-node-blocked .topic-progress-track span {
+  background: #c98a22;
+}
+
+.roadmap-topic-action {
+  color: var(--accent);
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
@@ -1080,13 +1159,17 @@ h1 {
 }
 
 @media (max-width: 42rem) {
-  .topic-grid {
-    grid-template-columns: 1fr;
+  .roadmap-map {
+    gap: 1.5rem;
+    padding-left: 2.25rem;
   }
 
-  .phase-heading {
-    display: grid;
-    gap: 0.35rem;
+  .roadmap-map::before {
+    left: 0.95rem;
+  }
+
+  .roadmap-topic-marker {
+    left: -1.65rem;
   }
 
   .problem-row {
