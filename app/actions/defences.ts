@@ -108,6 +108,10 @@ export async function submitDefenceAction(formData: FormData) {
     redirect(defencePage(problem.id, "already=1"));
   }
 
+  if (insertError?.code === "42501") {
+    redirect(`/topics/${problem.topic_slug}?start=locked`);
+  }
+
   if (insertError) {
     redirect(defencePage(problem.id, "error=submit"));
   }

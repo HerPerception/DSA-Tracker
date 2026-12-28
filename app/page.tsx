@@ -4,15 +4,7 @@ import { connection } from "next/server";
 import { signOutAction } from "@/app/actions/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-
-type Topic = {
-  slug: string;
-  phase: string;
-  phase_order: number;
-  topic_order: number;
-  title: string;
-  summary: string;
-};
+import { getTopicProgress } from "@/lib/topic-progress";
 
 export default async function Home() {
   await connection();
@@ -39,10 +31,12 @@ export default async function Home() {
     redirect("/login");
   }
 
-  const { data, error } = await supabase
-    .from("topics")
-    .select("slug, phase, phase_order, topic_order, title, summary")
-    .order("topic_order");
+  const personId = claims.claims.sub;
+  if (typeof personId !== "string") {
+    redirect("/login");
+  }
+
+  const { data: personProgress, error } = await getTopicProgress(supabase, personId);
 
   if (error) {
     return (
@@ -54,19 +48,18 @@ export default async function Home() {
           </form>
         </header>
         <section className="catalog-message" aria-labelledby="page-title">
-          <p className="eyebrow">One-time setup</p>
-          <h1 id="page-title">Load the topic catalog</h1>
+          <p className="eyebrow">Progress unavailable</p>
+          <h1 id="page-title">We couldn’t load your roadmap progress.</h1>
           <p className="intro">
-            The topic tables are not ready yet. Run the SQL migration from
-            <code> supabase/migrations </code> in your Supabase project, then reload this page.
+            Check that all migration files in <code>supabase/migrations</code> are applied in order, then reload this page.
           </p>
         </section>
       </main>
     );
   }
 
-  const topics = (data ?? []) as Topic[];
-  const phases = topics.reduce<Topic[][]>((groups, topic) => {
+  const topics = personProgress ?? [];
+  const phases = topics.reduce<(typeof topics)[]>((groups, topic) => {
     const phaseIndex = groups.findIndex((group) => group[0]?.phase_order === topic.phase_order);
 
     if (phaseIndex === -1) {
@@ -77,6 +70,7 @@ export default async function Home() {
 
     return groups;
   }, []);
+  const currentTopic = topics.find((topic) => !topic.complete);
 
   return (
     <main className="app-shell">
@@ -91,8 +85,9 @@ export default async function Home() {
         <p className="eyebrow">Your shared practice roadmap</p>
         <h1 id="page-title">Build your DSA skills, one topic at a time.</h1>
         <p className="intro">
-          Choose a topic to see its problems. Your progress and topic locks will appear here
-          as those features are added.
+          {currentTopic
+            ? `Your current topic is ${currentTopic.title}. ${currentTopic.acceptedCount} of ${currentTopic.problemCount} problems accepted.`
+            : "You have accepted every problem in the roadmap. Great work."}
         </p>
       </section>
 
@@ -105,13 +100,40 @@ export default async function Home() {
                 <h2>{phaseTopics[0].phase}</h2>
               </div>
               <div className="topic-grid">
-                {phaseTopics.map((topic) => (
+                {phaseTopics.map((topic) => topic.unlocked ? (
                   <Link className="topic-card" href={`/topics/${topic.slug}`} key={topic.slug}>
                     <span className="topic-order">Topic {topic.topic_order}</span>
                     <h3>{topic.title}</h3>
                     <p>{topic.summary}</p>
-                    <span className="topic-open">View problems <span aria-hidden="true">→</span></span>
+                    <div className="topic-progress" aria-label={`${topic.acceptedCount} of ${topic.problemCount} accepted`}>
+                      <div
+                        className="topic-progress-track"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={topic.problemCount}
+                        aria-valuenow={topic.acceptedCount}
+                        aria-label={`${topic.title} progress`}
+                      >
+                        <span style={{ width: `${topic.percent}%` }} />
+                      </div>
+                      <span>{topic.acceptedCount}/{topic.problemCount} accepted · {topic.percent}%</span>
+                    </div>
+                    <span className="topic-open">
+                      {topic.complete ? "Completed" : topic.blocked ? "Blocked · waiting for review" : "Open topic"}
+                      {!topic.complete ? <span aria-hidden="true"> →</span> : null}
+                    </span>
                   </Link>
+                ) : (
+                  <article className="topic-card topic-card-locked" aria-label={`${topic.title}, locked`} key={topic.slug}>
+                    <span className="topic-order">Topic {topic.topic_order} · Locked</span>
+                    <h3>{topic.title}</h3>
+                    <p>{topic.summary}</p>
+                    <div className="topic-progress" aria-label={`${topic.acceptedCount} of ${topic.problemCount} accepted`}>
+                      <div className="topic-progress-track" aria-hidden="true"><span style={{ width: `${topic.percent}%` }} /></div>
+                      <span>{topic.acceptedCount}/{topic.problemCount} accepted · {topic.percent}%</span>
+                    </div>
+                    <span className="topic-locked-label">Locked until the earlier topics are accepted</span>
+                  </article>
                 ))}
               </div>
             </section>

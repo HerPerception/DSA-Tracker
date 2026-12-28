@@ -249,6 +249,12 @@ h1 {
   box-shadow: 0 0.8rem 2rem rgb(29 42 37 / 7%);
 }
 
+.topic-card-locked {
+  border-style: dashed;
+  background: #f4f5f1;
+  color: var(--muted);
+}
+
 .topic-card:focus-visible,
 .problem-open-button:focus-visible,
 .back-link:focus-visible,
@@ -274,6 +280,83 @@ h1 {
   color: var(--accent);
   font-size: 0.9rem;
   font-weight: 700;
+}
+
+.topic-progress {
+  display: grid;
+  width: 100%;
+  gap: 0.4rem;
+  margin: auto 0 1rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.topic-progress-track {
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5eae5;
+}
+
+.topic-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 180ms ease;
+}
+
+.topic-card-locked .topic-progress-track span {
+  background: #9ba69e;
+}
+
+.topic-locked-label {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.topic-progress-panel {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 52rem;
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--card);
+}
+
+.topic-progress-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.topic-progress-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.topic-blocked-message {
+  max-width: 52rem;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.7rem;
+  background: #fff0d5;
+  color: #63470e;
+  line-height: 1.5;
+}
+
+.topic-locked-message {
+  margin-top: 2rem;
 }
 
 .catalog-message {
