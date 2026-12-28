@@ -71,7 +71,7 @@ insert into public.problems (topic_slug, problem_order, title, difficulty, sourc
   ('two-pointers', 7, 'Reverse String', 'Easy', 'LeetCode', 'https://leetcode.com/problems/reverse-string/'),
   ('two-pointers', 8, 'Pairs', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/pairs/problem'),
   ('two-pointers', 9, 'Triple sum', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/triple-sum/problem'),
-  ('two-pointers', 10, 'Ice Cream Parlor', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/icecream-parlor/problem'),
+  ('two-pointers', 10, 'Ice Cream Parlor', 'Easy', 'HackerRank', 'https://www.hackerrank.com/challenges/icecream-parlor/problem'),
 
   ('sliding-window', 1, 'Longest Substring Without Repeating Characters', 'Medium', 'LeetCode', 'https://leetcode.com/problems/longest-substring-without-repeating-characters/'),
   ('sliding-window', 2, 'Longest Repeating Character Replacement', 'Medium', 'LeetCode', 'https://leetcode.com/problems/longest-repeating-character-replacement/'),
