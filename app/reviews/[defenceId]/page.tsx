@@ -197,7 +197,7 @@ export default async function ReviewPage({ params, searchParams }: ReviewPagePro
           </fieldset>
           <div className="defence-field">
             <label htmlFor="review-comment">Comment or reason</label>
-            <p id="review-comment-hint">A reason is required when you choose Needs Revision.</p>
+            <p id="review-comment-hint">A reason is required for Needs Revision. While blocked, a comment of at least 100 characters also counts this review toward your streak.</p>
             <textarea aria-describedby="review-comment-hint" id="review-comment" name="comment" rows={4} />
           </div>
           <button className="sign-in-button" type="submit">Submit review</button>

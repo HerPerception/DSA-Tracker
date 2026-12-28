@@ -314,6 +314,12 @@ function renderProblemStatusActions({
       {reviewPending ? (
         <Link className="problem-review-link" href={`/reviews/${latestPartnerDefence.id}`}>Review partner’s defence</Link>
       ) : null}
+      {latestOwnDefence && latestPartnerDefence ? (
+        <Link className="problem-review-link" href={`/problems/${problem.id}/compare`}>Compare approaches</Link>
+      ) : null}
+      {ownReview?.decision === "accepted" ? (
+        <Link className="problem-review-link" href={`/problems/${problem.id}/note`}>Add a fresh note</Link>
+      ) : null}
     </>
   );
 }

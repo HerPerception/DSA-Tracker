@@ -359,6 +359,49 @@ h1 {
   margin-top: 2rem;
 }
 
+.streak-panel {
+  display: flex;
+  max-width: 52rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 2rem;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid #c8dccd;
+  border-radius: 0.85rem;
+  background: #edf6ef;
+}
+
+.streak-panel h2,
+.streak-panel p {
+  margin: 0;
+}
+
+.streak-panel h2 {
+  margin: 0.2rem 0;
+  font-size: 1.15rem;
+}
+
+.streak-panel > div > p:last-child {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.streak-panel .streak-rule {
+  margin-top: 0.45rem;
+  color: #205b35;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.streak-longest {
+  flex: 0 0 auto;
+  color: #205b35;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
 .catalog-message {
   max-width: 52rem;
   margin-top: 2rem;
@@ -709,6 +752,109 @@ h1 {
   color: #205b35;
 }
 
+.activity-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 54rem;
+  margin-top: 1.5rem;
+}
+
+.activity-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.activity-confirmation input {
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
+  accent-color: var(--accent);
+}
+
+.activity-history {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 54rem;
+  margin-top: 2rem;
+}
+
+.activity-history h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.activity-entry {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.activity-entry p {
+  margin: 0.35rem 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.activity-entry .activity-date {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.comparison-defences {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.comparison-defence-card {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--card);
+}
+
+.comparison-defence-card > h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.comparison-defence-card .defence-answer {
+  min-width: 0;
+  margin: 0;
+}
+
+.comparison-defence-card .defence-answer h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.92rem;
+}
+
+.comparison-defence-card .defence-answer p {
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.comparison-defence-card pre {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  background: #f0f2ee;
+  font-size: 0.8rem;
+}
+
 .defence-status-callout {
   margin: 0;
   color: #205b35;
@@ -744,6 +890,15 @@ h1 {
     grid-template-columns: 1.8rem minmax(0, 1fr);
     gap: 0.7rem;
     padding: 0.8rem;
+  }
+
+  .comparison-defences {
+    grid-template-columns: 1fr;
+  }
+
+  .streak-panel {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 
