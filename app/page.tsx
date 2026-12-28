@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getReviewQueueSummary } from "@/lib/review-queue";
 import { getStreakStats } from "@/lib/streak";
-import { getTopicProgress } from "@/lib/topic-progress";
+import { getTopicProgress, type TopicProgress } from "@/lib/topic-progress";
 
 export default async function Home() {
   await connection();
@@ -172,56 +172,78 @@ export default async function Home() {
       </section>
 
       {phases.length ? (
-        <div className="roadmap-phases">
+        <nav aria-label="Topic roadmap" className="roadmap-map">
           {phases.map((phaseTopics) => (
             <section className="roadmap-phase" key={phaseTopics[0].phase_order}>
               <div className="phase-heading">
                 <span className="phase-number">Phase {phaseTopics[0].phase_order}</span>
                 <h2>{phaseTopics[0].phase}</h2>
               </div>
-              <div className="topic-grid">
-                {phaseTopics.map((topic) => topic.unlocked ? (
-                  <Link className="topic-card" href={`/topics/${topic.slug}`} key={topic.slug}>
-                    <span className="topic-order">Topic {topic.topic_order}</span>
-                    <h3>{topic.title}</h3>
-                    <p>{topic.summary}</p>
-                    <div className="topic-progress" aria-label={`${topic.acceptedCount} of ${topic.problemCount} accepted`}>
-                      <div
-                        className="topic-progress-track"
-                        role="progressbar"
-                        aria-valuemin={0}
-                        aria-valuemax={topic.problemCount}
-                        aria-valuenow={topic.acceptedCount}
-                        aria-label={`${topic.title} progress`}
-                      >
-                        <span style={{ width: `${topic.percent}%` }} />
-                      </div>
-                      <span>{topic.acceptedCount}/{topic.problemCount} accepted · {topic.percent}%</span>
-                    </div>
-                    <span className="topic-open">
-                      {topic.complete ? "Completed" : topic.blocked ? "Blocked · waiting for review" : "Open topic"}
-                      {!topic.complete ? <span aria-hidden="true"> →</span> : null}
-                    </span>
-                  </Link>
-                ) : (
-                  <article className="topic-card topic-card-locked" aria-label={`${topic.title}, locked`} key={topic.slug}>
-                    <span className="topic-order">Topic {topic.topic_order} · Locked</span>
-                    <h3>{topic.title}</h3>
-                    <p>{topic.summary}</p>
-                    <div className="topic-progress" aria-label={`${topic.acceptedCount} of ${topic.problemCount} accepted`}>
-                      <div className="topic-progress-track" aria-hidden="true"><span style={{ width: `${topic.percent}%` }} /></div>
-                      <span>{topic.acceptedCount}/{topic.problemCount} accepted · {topic.percent}%</span>
-                    </div>
-                    <span className="topic-locked-label">Locked until the earlier topics are accepted</span>
-                  </article>
-                ))}
-              </div>
+              <ol className="roadmap-topic-list">
+                {phaseTopics.map((topic) => <TopicMapNode key={topic.slug} topic={topic} />)}
+              </ol>
             </section>
           ))}
-        </div>
+        </nav>
       ) : (
         <p className="catalog-message">No topics have been added yet.</p>
       )}
     </main>
+  );
+}
+
+function TopicMapNode({ topic }: { topic: TopicProgress }) {
+  const state = topic.complete ? "complete" : topic.blocked ? "blocked" : topic.unlocked ? "current" : "locked";
+  const stateLabel = topic.complete
+    ? "Completed"
+    : topic.blocked
+      ? "Blocked · waiting for review"
+      : topic.unlocked
+        ? "Current topic"
+        : "Locked";
+
+  const content = (
+    <>
+      <div className="roadmap-topic-heading">
+        <div>
+          <span className="topic-order">Topic {topic.topic_order}</span>
+          <h3>{topic.title}</h3>
+        </div>
+        <span className={`roadmap-topic-state roadmap-topic-state-${state}`}>{stateLabel}</span>
+      </div>
+      <p className="roadmap-topic-summary">{topic.summary}</p>
+      <div className="roadmap-topic-progress">
+        <div
+          className="topic-progress-track"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={topic.problemCount}
+          aria-valuenow={topic.acceptedCount}
+          aria-label={`${topic.title}: ${topic.acceptedCount} of ${topic.problemCount} accepted`}
+        >
+          <span style={{ width: `${topic.percent}%` }} />
+        </div>
+        <span>{topic.acceptedCount} of {topic.problemCount} accepted · {topic.percent}%</span>
+      </div>
+      <span className="roadmap-topic-action">
+        {topic.unlocked ? (topic.complete ? "Review problems" : "Open topic") : "Unlock after earlier topics are accepted"}
+        {topic.unlocked ? <span aria-hidden="true"> →</span> : null}
+      </span>
+    </>
+  );
+
+  return (
+    <li className={`roadmap-topic-node roadmap-topic-node-${state}`}>
+      <span aria-hidden="true" className="roadmap-topic-marker" />
+      {topic.unlocked ? (
+        <Link className="roadmap-topic-card" href={`/topics/${topic.slug}`}>
+          {content}
+        </Link>
+      ) : (
+        <article aria-label={`${topic.title}, locked`} className="roadmap-topic-card roadmap-topic-card-locked">
+          {content}
+        </article>
+      )}
+    </li>
   );
 }
