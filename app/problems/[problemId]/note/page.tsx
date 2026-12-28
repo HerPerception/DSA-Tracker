@@ -89,7 +89,7 @@ export default async function PracticeNotePage({ params, searchParams }: NotePag
   const notes = (noteRows ?? []) as PracticeNote[];
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/">Roadmap</Link>
@@ -167,7 +167,7 @@ function PageHeader() {
 
 function SetupMessage() {
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <section className="catalog-message" role="alert">
         <h1>Practice notes need setup.</h1>

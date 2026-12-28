@@ -6,6 +6,7 @@
   --card: #ffffff;
   --accent: #2e6a52;
   --line: #dce3dc;
+  --focus: #11624b;
 }
 
 * {
@@ -22,6 +23,33 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 1rem;
+  transform: translateY(-150%);
+  padding: 0.75rem 1rem;
+  border-radius: 0 0 0.55rem 0.55rem;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+#main-content {
+  scroll-margin-top: 1rem;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .page-shell {
@@ -119,14 +147,14 @@ h1 {
 .login-form input:focus-visible,
 .sign-in-button:focus-visible,
 .sign-out-button:focus-visible {
-  outline: 3px solid #8cbba1;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
 .sign-in-button,
 .sign-out-button {
   width: fit-content;
-  min-height: 2.8rem;
+  min-height: 2.75rem;
   margin-top: 1rem;
   padding: 0.65rem 1.2rem;
   border: 0;
@@ -300,7 +328,7 @@ a.roadmap-topic-card:hover {
 .problem-open-button:focus-visible,
 .back-link:focus-visible,
 .breadcrumbs a:focus-visible {
-  outline: 3px solid #8cbba1;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -431,7 +459,7 @@ a.roadmap-topic-card:hover {
 .problem-filter-form input,
 .problem-filter-form select {
   width: 100%;
-  min-height: 2.6rem;
+  min-height: 2.75rem;
   padding: 0.55rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
@@ -444,7 +472,7 @@ a.roadmap-topic-card:hover {
 .problem-filter-form input:focus-visible,
 .problem-filter-form select:focus-visible,
 .problem-filter-submit:focus-visible {
-  outline: 3px solid #8cbba1;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -456,7 +484,7 @@ a.roadmap-topic-card:hover {
 }
 
 .problem-filter-submit {
-  min-height: 2.6rem;
+  min-height: 2.75rem;
   padding: 0.55rem 0.8rem;
   border: 0;
   border-radius: 0.5rem;
@@ -469,6 +497,9 @@ a.roadmap-topic-card:hover {
 }
 
 .problem-filter-actions a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
   color: var(--muted);
   font-size: 0.82rem;
   font-weight: 700;
@@ -960,6 +991,9 @@ a.roadmap-topic-card:hover {
 }
 
 .problem-open-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
   width: fit-content;
   padding: 0.15rem 0;
   border: 0;
@@ -980,6 +1014,9 @@ a.roadmap-topic-card:hover {
 }
 
 .problem-review-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
   width: fit-content;
   color: #765410;
   font-size: 0.82rem;
@@ -1045,7 +1082,7 @@ a.roadmap-topic-card:hover {
 }
 
 .defence-field textarea:focus-visible {
-  outline: 3px solid #8cbba1;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -1112,6 +1149,8 @@ a.roadmap-topic-card:hover {
 }
 
 .review-choice input {
+  width: 1.15rem;
+  height: 1.15rem;
   accent-color: var(--accent);
 }
 
@@ -1317,5 +1356,63 @@ a.roadmap-topic-card:hover {
 @media (max-width: 32rem) {
   .page-shell {
     padding: 1rem;
+  }
+
+  .welcome-card {
+    padding: 1.5rem;
+    border-radius: 1rem;
+  }
+
+  .app-shell {
+    width: min(100% - 1.5rem, 76rem);
+  }
+
+  .app-header {
+    gap: 0.5rem;
+  }
+
+  .brand-link {
+    font-size: 0.9rem;
+  }
+
+  .app-header .sign-out-button {
+    min-height: 2.75rem;
+    padding-inline: 0.7rem;
+  }
+
+  .roadmap-intro,
+  .topic-intro {
+    padding-top: 2rem;
+  }
+
+  .problem-filter-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .problem-filter-search,
+  .problem-filter-actions {
+    grid-column: 1;
+  }
+
+  .problem-filter-actions {
+    justify-content: space-between;
+  }
+
+  .dashboard-panel {
+    padding: 1rem;
+  }
+
+  .topic-progress-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-topic-card,
+  a.roadmap-topic-card:hover,
+  .topic-progress-track span {
+    transform: none;
+    transition: none;
   }
 }

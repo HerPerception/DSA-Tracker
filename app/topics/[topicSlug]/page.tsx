@@ -83,7 +83,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
 
   if (topicError) {
     return (
-      <main className="app-shell">
+      <main className="app-shell" id="main-content" tabIndex={-1}>
         <PageHeader />
         <section className="catalog-message" role="alert">
           <p className="eyebrow">Catalog unavailable</p>
@@ -190,7 +190,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
     .filter((group) => group.problems.length > 0);
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/">Roadmap</Link>
@@ -458,7 +458,7 @@ function PageHeader() {
 
 function LockedTopicPage({ title, topicOrder }: { title: string; topicOrder: number }) {
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <section className="catalog-message topic-locked-message" role="status">
         <p className="eyebrow">Topic {topicOrder} · Locked</p>
@@ -472,7 +472,7 @@ function LockedTopicPage({ title, topicOrder }: { title: string; topicOrder: num
 
 function SetupMessage() {
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <section className="catalog-message" role="alert">
         <h1>Progress tracking needs setup.</h1>

@@ -97,7 +97,7 @@ export default async function ComparePage({ params, searchParams }: ComparePageP
   const comparisons = (comparisonsResult.data ?? []) as Comparison[];
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/">Roadmap</Link>
@@ -197,7 +197,7 @@ function PageHeader() {
 
 function SetupMessage() {
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <PageHeader />
       <section className="catalog-message" role="alert">
         <h1>Comparisons need setup.</h1>

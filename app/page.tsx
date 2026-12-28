@@ -13,7 +13,7 @@ export default async function Home() {
 
   if (!getSupabaseConfig()) {
     return (
-      <main className="page-shell">
+      <main className="page-shell" id="main-content" tabIndex={-1}>
         <section className="welcome-card" aria-labelledby="page-title">
           <p className="eyebrow">Setup needed</p>
           <h1 id="page-title">Connect Supabase</h1>
@@ -49,7 +49,7 @@ export default async function Home() {
 
   if (error) {
     return (
-      <main className="app-shell">
+      <main className="app-shell" id="main-content" tabIndex={-1}>
         <header className="app-header">
           <Link className="brand-link" href="/">DSA Practice Tracker</Link>
           <form action={signOutAction}>
@@ -85,7 +85,7 @@ export default async function Home() {
   const overallPercent = totalProblems ? Math.round((totalAccepted / totalProblems) * 100) : 0;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" id="main-content" tabIndex={-1}>
       <header className="app-header">
         <Link className="brand-link" href="/">DSA Practice Tracker</Link>
         <form action={signOutAction}>
