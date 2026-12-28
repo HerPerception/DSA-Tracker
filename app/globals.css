@@ -422,6 +422,16 @@ h1 {
   color: #2c5278;
 }
 
+.problem-status-accepted {
+  background: #dcefe1;
+  color: #205b35;
+}
+
+.problem-status-needs-revision {
+  background: #fff0d5;
+  color: #765410;
+}
+
 .problem-status-not-started {
   background: #eef1ed;
   color: var(--muted);
@@ -450,6 +460,15 @@ h1 {
   color: var(--muted);
   cursor: not-allowed;
   text-decoration: none;
+}
+
+.problem-review-link {
+  width: fit-content;
+  color: #765410;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .defence-intro {
@@ -542,6 +561,75 @@ h1 {
 
 .defence-form .sign-in-button {
   margin-top: 0;
+}
+
+.review-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 54rem;
+  margin-top: 1.5rem;
+}
+
+.review-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--card);
+}
+
+.review-form legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+
+.review-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.review-choice input {
+  accent-color: var(--accent);
+}
+
+.review-result {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 0.8rem;
+}
+
+.review-result h2,
+.review-result p {
+  margin: 0;
+}
+
+.review-result p {
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.review-needs-revision {
+  background: #fff0d5;
+  color: #63470e;
+}
+
+.review-accepted {
+  background: #dcefe1;
+  color: #205b35;
+}
+
+.defence-status-callout {
+  margin: 0;
+  color: #205b35;
+  font-weight: 700;
 }
 
 .difficulty-easy {

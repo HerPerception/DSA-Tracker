@@ -59,25 +59,45 @@ export async function submitDefenceAction(formData: FormData) {
     redirect("/");
   }
 
-  const { data: existingDefence, error: existingError } = await supabase
+  const { data: latestDefence, error: latestError } = await supabase
     .from("defences")
-    .select("id")
+    .select("id, revision_number")
     .eq("person_id", personId)
     .eq("problem_id", problem.id)
+    .order("revision_number", { ascending: false })
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(1)
     .maybeSingle();
 
-  if (existingError) {
+  if (latestError) {
     redirect(defencePage(problem.id, "error=setup"));
   }
 
-  if (existingDefence) {
-    redirect(defencePage(problem.id, "submitted=1"));
+  let revisionNumber = 1;
+
+  if (latestDefence) {
+    const { data: latestReview, error: reviewError } = await supabase
+      .from("reviews")
+      .select("decision")
+      .eq("defence_id", latestDefence.id)
+      .maybeSingle();
+
+    if (reviewError) {
+      redirect(defencePage(problem.id, "error=setup"));
+    }
+
+    if (latestReview?.decision !== "needs_revision") {
+      redirect(defencePage(problem.id, "already=1"));
+    }
+
+    revisionNumber = latestDefence.revision_number + 1;
   }
 
   const { error: insertError } = await supabase.from("defences").insert({
     person_id: personId,
     problem_id: problem.id,
+    revision_number: revisionNumber,
     concept_answer: conceptAnswer,
     walkthrough_answer: walkthroughAnswer,
     complexity_answer: complexityAnswer,
@@ -85,7 +105,7 @@ export async function submitDefenceAction(formData: FormData) {
   });
 
   if (insertError?.code === "23505") {
-    redirect(defencePage(problem.id, "submitted=1"));
+    redirect(defencePage(problem.id, "already=1"));
   }
 
   if (insertError) {
