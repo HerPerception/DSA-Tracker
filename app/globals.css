@@ -402,6 +402,135 @@ h1 {
   font-weight: 700;
 }
 
+.dashboard-panel {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.dashboard-panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.dashboard-panel-heading .eyebrow,
+.dashboard-panel-heading h2 {
+  margin: 0;
+}
+
+.dashboard-panel-heading h2 {
+  margin-top: 0.2rem;
+  font-size: 1.35rem;
+}
+
+.dashboard-overall-count {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.dashboard-overall-track {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5eae5;
+}
+
+.dashboard-overall-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.dashboard-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+.dashboard-stat-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #fbfcfa;
+}
+
+.dashboard-stat-card p {
+  margin: 0;
+}
+
+.dashboard-stat-label {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dashboard-stat-value {
+  margin-top: 0.5rem !important;
+  color: var(--ink);
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.dashboard-stat-value span {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.dashboard-topic-name {
+  font-size: 1.25rem;
+}
+
+.dashboard-stat-detail {
+  margin-top: 0.45rem !important;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.dashboard-stat-link {
+  display: inline-block;
+  margin-top: 0.7rem;
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-underline-offset: 0.18em;
+}
+
+.dashboard-review-counts {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.dashboard-review-counts p {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.dashboard-review-counts strong {
+  min-width: 1.3rem;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
 .catalog-message {
   max-width: 52rem;
   margin-top: 2rem;
@@ -899,6 +1028,10 @@ h1 {
   .streak-panel {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .dashboard-summary-grid {
+    grid-template-columns: 1fr;
   }
 }
 

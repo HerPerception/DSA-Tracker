@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { signOutAction } from "@/app/actions/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getReviewQueueSummary } from "@/lib/review-queue";
 import { getStreakStats } from "@/lib/streak";
 import { getTopicProgress } from "@/lib/topic-progress";
 
@@ -37,12 +38,14 @@ export default async function Home() {
     redirect("/login");
   }
 
-  const [progressResult, streakResult] = await Promise.all([
+  const [progressResult, streakResult, reviewQueueResult] = await Promise.all([
     getTopicProgress(supabase, personId),
     getStreakStats(supabase, personId),
+    getReviewQueueSummary(supabase, personId),
   ]);
   const { data: personProgress, error } = progressResult;
   const { data: streak, error: streakError } = streakResult;
+  const { data: reviewQueue, error: reviewQueueError } = reviewQueueResult;
 
   if (error) {
     return (
@@ -77,6 +80,9 @@ export default async function Home() {
     return groups;
   }, []);
   const currentTopic = topics.find((topic) => !topic.complete);
+  const totalProblems = topics.reduce((total, topic) => total + topic.problemCount, 0);
+  const totalAccepted = topics.reduce((total, topic) => total + topic.acceptedCount, 0);
+  const overallPercent = totalProblems ? Math.round((totalAccepted / totalProblems) * 100) : 0;
 
   return (
     <main className="app-shell">
@@ -88,13 +94,63 @@ export default async function Home() {
       </header>
 
       <section className="roadmap-intro" aria-labelledby="page-title">
-        <p className="eyebrow">Your shared practice roadmap</p>
+        <p className="eyebrow">Your practice dashboard</p>
         <h1 id="page-title">Build your DSA skills, one topic at a time.</h1>
-        <p className="intro">
-          {currentTopic
-            ? `Your current topic is ${currentTopic.title}. ${currentTopic.acceptedCount} of ${currentTopic.problemCount} problems accepted.`
-            : "You have accepted every problem in the roadmap. Great work."}
-        </p>
+        <p className="intro">See your accepted work, review queue, current topic, and streak here.</p>
+      </section>
+
+      <section className="dashboard-panel" aria-labelledby="dashboard-summary-title">
+        <div className="dashboard-panel-heading">
+          <div>
+            <p className="eyebrow">At a glance</p>
+            <h2 id="dashboard-summary-title">Your progress</h2>
+          </div>
+          <span className="dashboard-overall-count">{totalAccepted} of {totalProblems} accepted · {overallPercent}%</span>
+        </div>
+        <div
+          className="dashboard-overall-track"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={totalProblems}
+          aria-valuenow={totalAccepted}
+          aria-label="Overall accepted problems"
+        >
+          <span style={{ width: `${overallPercent}%` }} />
+        </div>
+        <div className="dashboard-summary-grid">
+          <article className="dashboard-stat-card">
+            <p className="dashboard-stat-label">Accepted problems</p>
+            <p className="dashboard-stat-value">{totalAccepted}<span> / {totalProblems}</span></p>
+            <p className="dashboard-stat-detail">Only accepted problems count toward progress.</p>
+          </article>
+          <article className="dashboard-stat-card">
+            <p className="dashboard-stat-label">Current topic</p>
+            {currentTopic ? (
+              <>
+                <p className="dashboard-stat-value dashboard-topic-name">{currentTopic.title}</p>
+                <p className="dashboard-stat-detail">
+                  {currentTopic.acceptedCount} of {currentTopic.problemCount} accepted
+                  {currentTopic.blocked ? " · waiting for review" : ""}
+                </p>
+                <Link className="dashboard-stat-link" href={`/topics/${currentTopic.slug}`}>Open current topic</Link>
+              </>
+            ) : (
+              <p className="dashboard-stat-detail">You have accepted every problem in the roadmap.</p>
+            )}
+          </article>
+          <article className="dashboard-stat-card" aria-label="Review queue">
+            <p className="dashboard-stat-label">Review queue</p>
+            {reviewQueueError || !reviewQueue ? (
+              <p className="dashboard-stat-detail">Review totals are unavailable. Check the Supabase migrations.</p>
+            ) : (
+              <div className="dashboard-review-counts">
+                <p><strong>{reviewQueue.waitingOnPartner}</strong><span>Waiting on partner</span></p>
+                <p><strong>{reviewQueue.readyForReview}</strong><span>Ready for your review</span></p>
+                <p><strong>{reviewQueue.needsChanges}</strong><span>Need changes</span></p>
+              </div>
+            )}
+          </article>
+        </div>
       </section>
 
       <section className="streak-panel" aria-labelledby="streak-title">
