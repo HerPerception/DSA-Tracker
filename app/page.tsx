@@ -171,6 +171,73 @@ export default async function Home() {
         {!streakError && streak ? <p className="streak-longest">Longest: {streak.longest} days</p> : null}
       </section>
 
+      <section className="progress-charts" aria-labelledby="progress-charts-title">
+        <div className="progress-charts-heading">
+          <p className="eyebrow">Progress charts</p>
+          <h2 id="progress-charts-title">Accepted problems by phase and topic</h2>
+          <p>Each bar shows your accepted problems out of the total.</p>
+        </div>
+        <div className="progress-chart-grid">
+          <section className="progress-chart-card" aria-labelledby="phase-chart-title">
+            <h3 id="phase-chart-title">By phase</h3>
+            <ol className="progress-chart-list">
+              {phases.map((phaseTopics) => {
+                const accepted = phaseTopics.reduce((total, topic) => total + topic.acceptedCount, 0);
+                const total = phaseTopics.reduce((count, topic) => count + topic.problemCount, 0);
+                const percent = total ? Math.round((accepted / total) * 100) : 0;
+
+                return (
+                  <li className="progress-chart-row" key={phaseTopics[0].phase_order}>
+                    <div className="progress-chart-label">
+                      <span>Phase {phaseTopics[0].phase_order}: {phaseTopics[0].phase}</span>
+                      <strong>{accepted} / {total}</strong>
+                    </div>
+                    <div
+                      className="progress-chart-track"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={total}
+                      aria-valuenow={accepted}
+                      aria-label={`Phase ${phaseTopics[0].phase_order}: ${accepted} of ${total} accepted`}
+                    >
+                      <span style={{ width: `${percent}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          <section className="progress-chart-card progress-topic-chart" aria-labelledby="topic-chart-title">
+            <h3 id="topic-chart-title">By topic</h3>
+            <ol className="progress-chart-list">
+              {topics.map((topic) => (
+                <li className="progress-chart-row" key={topic.slug}>
+                  <div className="progress-chart-label">
+                    {topic.unlocked ? (
+                      <Link href={`/topics/${topic.slug}`}>Topic {topic.topic_order}: {topic.title}</Link>
+                    ) : (
+                      <span>Topic {topic.topic_order}: {topic.title} <small>Locked</small></span>
+                    )}
+                    <strong>{topic.acceptedCount} / {topic.problemCount}</strong>
+                  </div>
+                  <div
+                    className="progress-chart-track"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={topic.problemCount}
+                    aria-valuenow={topic.acceptedCount}
+                    aria-label={`${topic.title}: ${topic.acceptedCount} of ${topic.problemCount} accepted`}
+                  >
+                    <span style={{ width: `${topic.percent}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      </section>
+
       {phases.length ? (
         <nav aria-label="Topic roadmap" className="roadmap-map">
           {phases.map((phaseTopics) => (
