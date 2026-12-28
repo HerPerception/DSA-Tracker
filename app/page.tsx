@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { signOutAction } from "@/app/actions/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getStreakStats } from "@/lib/streak";
 import { getTopicProgress } from "@/lib/topic-progress";
 
 export default async function Home() {
@@ -36,7 +37,12 @@ export default async function Home() {
     redirect("/login");
   }
 
-  const { data: personProgress, error } = await getTopicProgress(supabase, personId);
+  const [progressResult, streakResult] = await Promise.all([
+    getTopicProgress(supabase, personId),
+    getStreakStats(supabase, personId),
+  ]);
+  const { data: personProgress, error } = progressResult;
+  const { data: streak, error: streakError } = streakResult;
 
   if (error) {
     return (
@@ -89,6 +95,24 @@ export default async function Home() {
             ? `Your current topic is ${currentTopic.title}. ${currentTopic.acceptedCount} of ${currentTopic.problemCount} problems accepted.`
             : "You have accepted every problem in the roadmap. Great work."}
         </p>
+      </section>
+
+      <section className="streak-panel" aria-labelledby="streak-title">
+        <div>
+          <p className="eyebrow">Africa/Lagos time</p>
+          <h2 id="streak-title">{streakError ? "Streak needs setup" : `Current streak: ${streak?.current ?? 0} days`}</h2>
+          <p>
+            {streakError
+              ? "Apply the latest migration in Supabase to start tracking streaks."
+              : streak?.countedToday
+                ? "Today’s qualifying activity is recorded."
+                : streak?.current
+                  ? "Your streak is active through yesterday. Complete a qualifying activity today to keep it going."
+                  : "Complete a qualifying activity today to start your streak."}
+          </p>
+          <p className="streak-rule">Defence submissions count. While blocked, a 100-character review comment, note, or comparison counts too.</p>
+        </div>
+        {!streakError && streak ? <p className="streak-longest">Longest: {streak.longest} days</p> : null}
       </section>
 
       {phases.length ? (
