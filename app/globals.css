@@ -684,6 +684,115 @@ a.roadmap-topic-card:hover {
   font-size: 1rem;
 }
 
+.progress-charts {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.progress-charts-heading .eyebrow,
+.progress-charts-heading h2,
+.progress-charts-heading p:last-child {
+  margin: 0;
+}
+
+.progress-charts-heading h2 {
+  margin-top: 0.25rem;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.progress-charts-heading p:last-child {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.progress-chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.progress-chart-card {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--card);
+}
+
+.progress-chart-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.progress-chart-list {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-chart-row {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.progress-chart-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.progress-chart-label > :first-child {
+  min-width: 0;
+}
+
+.progress-chart-label a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+
+.progress-chart-label a:hover {
+  color: var(--accent);
+}
+
+.progress-chart-label strong {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.progress-chart-label small {
+  margin-left: 0.3rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.progress-chart-track {
+  height: 0.48rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5eae5;
+}
+
+.progress-chart-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
 .catalog-message {
   max-width: 52rem;
   margin-top: 2rem;
@@ -1197,6 +1306,10 @@ a.roadmap-topic-card:hover {
   }
 
   .dashboard-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .progress-chart-grid {
     grid-template-columns: 1fr;
   }
 }
