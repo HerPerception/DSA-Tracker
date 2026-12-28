@@ -9,8 +9,27 @@ import { getTopicProgress } from "@/lib/topic-progress";
 
 type TopicPageProps = {
   params: Promise<{ topicSlug: string }>;
-  searchParams: Promise<{ start?: string; submitted?: string; reviewed?: string }>;
+  searchParams: Promise<{
+    start?: string;
+    submitted?: string;
+    reviewed?: string;
+    search?: string;
+    difficulty?: string;
+    source?: string;
+    status?: string;
+  }>;
 };
+
+type ProblemStatusKey = "unavailable" | "accepted" | "needs-revision" | "submitted" | "started" | "not-started";
+
+const problemStatusOptions: Array<{ value: ProblemStatusKey; label: string }> = [
+  { value: "not-started", label: "Not started" },
+  { value: "started", label: "Started" },
+  { value: "submitted", label: "Submitted" },
+  { value: "needs-revision", label: "Needs Revision" },
+  { value: "accepted", label: "Accepted" },
+  { value: "unavailable", label: "Unavailable" },
+];
 
 type Problem = {
   id: number;
@@ -128,10 +147,45 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
   for (const review of (reviewRows ?? []) as ReviewSummary[]) {
     reviewsByDefenceId.set(review.defence_id, review);
   }
+  const searchTerm = (query.search ?? "").trim().slice(0, 100);
+  const selectedDifficulty = (["Easy", "Medium", "Hard"] as const).find((value) => value === query.difficulty);
+  const selectedSource = (["LeetCode", "HackerRank"] as const).find((value) => value === query.source);
+  const selectedStatus = problemStatusOptions.find((option) => option.value === query.status)?.value;
+  const reviewsUnavailable = Boolean(defencesError || reviewsError);
+  const visibleProblems = problems.filter((problem) => {
+    if (searchTerm && !problem.title.toLocaleLowerCase().includes(searchTerm.toLocaleLowerCase())) {
+      return false;
+    }
+
+    if (selectedDifficulty && problem.difficulty !== selectedDifficulty) {
+      return false;
+    }
+
+    if (selectedSource && problem.source !== selectedSource) {
+      return false;
+    }
+
+    if (selectedStatus) {
+      const latestOwnDefence = latestDefenceByPersonProblem.get(`${personId}:${problem.id}`);
+      const ownReview = latestOwnDefence ? reviewsByDefenceId.get(latestOwnDefence.id) : undefined;
+      const state = getProblemState({
+        startedError: Boolean(startedError),
+        started: startedProblemIds.has(problem.id),
+        latestOwnDefence,
+        ownReview,
+        reviewsUnavailable,
+      });
+      if (state.value !== selectedStatus) {
+        return false;
+      }
+    }
+
+    return true;
+  });
   const difficultyGroups = (["Easy", "Medium", "Hard"] as const)
     .map((difficulty) => ({
       difficulty,
-      problems: problems.filter((problem) => problem.difficulty === difficulty),
+      problems: visibleProblems.filter((problem) => problem.difficulty === difficulty),
     }))
     .filter((group) => group.problems.length > 0);
 
@@ -186,6 +240,54 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
         <p className="submission-confirmation" role="status">Your review has been submitted.</p>
       ) : null}
 
+      <form className="problem-filter-form" method="get">
+        <label className="problem-filter-search" htmlFor="problem-search">
+          <span>Search problems</span>
+          <input
+            autoComplete="off"
+            id="problem-search"
+            maxLength={100}
+            name="search"
+            placeholder="Search by title"
+            type="search"
+            value={searchTerm}
+          />
+        </label>
+        <label htmlFor="problem-difficulty">
+          <span>Difficulty</span>
+          <select defaultValue={selectedDifficulty ?? ""} id="problem-difficulty" name="difficulty">
+            <option value="">Any difficulty</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </label>
+        <label htmlFor="problem-source">
+          <span>Source</span>
+          <select defaultValue={selectedSource ?? ""} id="problem-source" name="source">
+            <option value="">Any source</option>
+            <option value="LeetCode">LeetCode</option>
+            <option value="HackerRank">HackerRank</option>
+          </select>
+        </label>
+        <label htmlFor="problem-status">
+          <span>Status</span>
+          <select defaultValue={selectedStatus ?? ""} id="problem-status" name="status">
+            <option value="">Any status</option>
+            {problemStatusOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <div className="problem-filter-actions">
+          <button className="problem-filter-submit" type="submit">Apply filters</button>
+          <Link href={`/topics/${topic.slug}`}>Clear</Link>
+        </div>
+      </form>
+      <p className="problem-filter-count" role="status">
+        Showing {visibleProblems.length} of {problems.length} problems
+      </p>
+
       {startedError ? (
         <section className="catalog-message" role="alert">
           <h2>Problem tracking needs setup.</h2>
@@ -205,7 +307,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
           <h2>We couldn’t load the problems.</h2>
           <p>Return to the roadmap and try again.</p>
         </section>
-      ) : problems.length ? (
+      ) : visibleProblems.length ? (
         <div className="problem-groups">
           {difficultyGroups.map((group) => (
             <section aria-labelledby={`difficulty-${group.difficulty.toLowerCase()}`} className="problem-group" key={group.difficulty}>
@@ -228,7 +330,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
                           (defence) => defence.problem_id === problem.id && defence.person_id !== personId,
                         ),
                         reviewsByDefenceId,
-                        reviewsUnavailable: Boolean(defencesError || reviewsError),
+                        reviewsUnavailable,
                       })}
                     </div>
                   </li>
@@ -237,6 +339,8 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
             </section>
           ))}
         </div>
+      ) : problems.length ? (
+        <p className="catalog-message">No problems match those search and filter choices. <Link href={`/topics/${topic.slug}`}>Clear filters</Link>.</p>
       ) : (
         <p className="catalog-message">No problems have been added to this topic yet.</p>
       )}
@@ -264,32 +368,13 @@ function renderProblemStatusActions({
   const ownReview = latestOwnDefence ? reviewsByDefenceId.get(latestOwnDefence.id) : undefined;
   const partnerReview = latestPartnerDefence ? reviewsByDefenceId.get(latestPartnerDefence.id) : undefined;
   const reviewPending = !reviewsUnavailable && latestOwnDefence && latestPartnerDefence && !partnerReview;
-
-  let status = "Not started";
-  let statusClassName = "problem-status-not-started";
-
-  if (startedError || (reviewsUnavailable && started)) {
-    status = "Unavailable";
-    statusClassName = "problem-status-unavailable";
-  } else if (ownReview?.decision === "accepted") {
-    status = "Accepted";
-    statusClassName = "problem-status-accepted";
-  } else if (ownReview?.decision === "needs_revision") {
-    status = "Needs Revision";
-    statusClassName = "problem-status-needs-revision";
-  } else if (latestOwnDefence) {
-    status = "Submitted";
-    statusClassName = "problem-status-submitted";
-  } else if (started) {
-    status = "Started";
-    statusClassName = "problem-status-started";
-  }
+  const state = getProblemState({ startedError, started, latestOwnDefence, ownReview, reviewsUnavailable });
 
   return (
     <>
       <div className="problem-meta">
         <span className="problem-source">{problem.source}</span>
-        <span className={`problem-status ${statusClassName}`}>{status}</span>
+        <span className={`problem-status ${state.className}`}>{state.label}</span>
       </div>
       {startedError ? (
         <button className="problem-open-button" disabled type="button">Start unavailable</button>
@@ -322,6 +407,42 @@ function renderProblemStatusActions({
       ) : null}
     </>
   );
+}
+
+function getProblemState({
+  startedError,
+  started,
+  latestOwnDefence,
+  ownReview,
+  reviewsUnavailable,
+}: {
+  startedError: boolean;
+  started: boolean;
+  latestOwnDefence: DefenceSummary | undefined;
+  ownReview: ReviewSummary | undefined;
+  reviewsUnavailable: boolean;
+}): { value: ProblemStatusKey; label: string; className: string } {
+  if (startedError || (reviewsUnavailable && started)) {
+    return { value: "unavailable", label: "Unavailable", className: "problem-status-unavailable" };
+  }
+
+  if (ownReview?.decision === "accepted") {
+    return { value: "accepted", label: "Accepted", className: "problem-status-accepted" };
+  }
+
+  if (ownReview?.decision === "needs_revision") {
+    return { value: "needs-revision", label: "Needs Revision", className: "problem-status-needs-revision" };
+  }
+
+  if (latestOwnDefence) {
+    return { value: "submitted", label: "Submitted", className: "problem-status-submitted" };
+  }
+
+  if (started) {
+    return { value: "started", label: "Started", className: "problem-status-started" };
+  }
+
+  return { value: "not-started", label: "Not started", className: "problem-status-not-started" };
 }
 
 function PageHeader() {

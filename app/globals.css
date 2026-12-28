@@ -328,6 +328,80 @@ h1 {
   background: var(--card);
 }
 
+.problem-filter-form {
+  display: grid;
+  grid-template-columns: minmax(11rem, 2fr) repeat(3, minmax(8rem, 1fr)) auto;
+  align-items: end;
+  gap: 0.7rem;
+  margin: 1.25rem 0 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--card);
+}
+
+.problem-filter-form label {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.problem-filter-form input,
+.problem-filter-form select {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.problem-filter-form input:focus-visible,
+.problem-filter-form select:focus-visible,
+.problem-filter-submit:focus-visible {
+  outline: 3px solid #8cbba1;
+  outline-offset: 2px;
+}
+
+.problem-filter-actions {
+  display: flex;
+  min-height: 2.6rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.problem-filter-submit {
+  min-height: 2.6rem;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.problem-filter-actions a {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-underline-offset: 0.18em;
+}
+
+.problem-filter-count {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
 .topic-progress-heading {
   display: flex;
   flex-wrap: wrap;
@@ -1019,6 +1093,15 @@ h1 {
     grid-template-columns: 1.8rem minmax(0, 1fr);
     gap: 0.7rem;
     padding: 0.8rem;
+  }
+
+  .problem-filter-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .problem-filter-search,
+  .problem-filter-actions {
+    grid-column: 1 / -1;
   }
 
   .comparison-defences {
