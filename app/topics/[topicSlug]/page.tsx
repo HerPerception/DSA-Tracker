@@ -8,7 +8,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 
 type TopicPageProps = {
   params: Promise<{ topicSlug: string }>;
-  searchParams: Promise<{ start?: string; submitted?: string }>;
+  searchParams: Promise<{ start?: string; submitted?: string; reviewed?: string }>;
 };
 
 type Problem = {
@@ -18,6 +18,20 @@ type Problem = {
   difficulty: "Easy" | "Medium" | "Hard";
   source: "LeetCode" | "HackerRank";
   url: string;
+};
+
+type DefenceSummary = {
+  id: number;
+  person_id: string;
+  problem_id: number;
+  revision_number: number;
+  created_at: string;
+};
+
+type ReviewSummary = {
+  defence_id: number;
+  reviewer_id: string;
+  decision: "accepted" | "needs_revision";
 };
 
 export default async function TopicPage({ params, searchParams }: TopicPageProps) {
@@ -79,11 +93,26 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
   const startedProblemIds = new Set((startedRows ?? []).map((row) => row.problem_id));
   const { data: defenceRows, error: defencesError } = await supabase
     .from("defences")
-    .select("id, problem_id, created_at")
-    .eq("person_id", personId)
+    .select("id, person_id, problem_id, revision_number, created_at")
+    .order("revision_number", { ascending: false })
     .order("created_at", { ascending: false })
     .order("id", { ascending: false });
-  const submittedProblemIds = new Set((defenceRows ?? []).map((row) => row.problem_id));
+  const { data: reviewRows, error: reviewsError } = await supabase
+    .from("reviews")
+    .select("defence_id, reviewer_id, decision");
+  const latestDefenceByPersonProblem = new Map<string, DefenceSummary>();
+
+  for (const defence of (defenceRows ?? []) as DefenceSummary[]) {
+    const key = `${defence.person_id}:${defence.problem_id}`;
+    if (!latestDefenceByPersonProblem.has(key)) {
+      latestDefenceByPersonProblem.set(key, defence);
+    }
+  }
+
+  const reviewsByDefenceId = new Map<number, ReviewSummary>();
+  for (const review of (reviewRows ?? []) as ReviewSummary[]) {
+    reviewsByDefenceId.set(review.defence_id, review);
+  }
   const difficultyGroups = (["Easy", "Medium", "Hard"] as const)
     .map((difficulty) => ({
       difficulty,
@@ -113,6 +142,9 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
       {query.submitted === "1" ? (
         <p className="submission-confirmation" role="status">Your defence has been submitted.</p>
       ) : null}
+      {query.reviewed === "1" ? (
+        <p className="submission-confirmation" role="status">Your review has been submitted.</p>
+      ) : null}
 
       {startedError ? (
         <section className="catalog-message" role="alert">
@@ -121,9 +153,9 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
         </section>
       ) : null}
 
-      {defencesError ? (
+      {defencesError || reviewsError ? (
         <section className="catalog-message" role="alert">
-          <h2>Defence tracking needs setup.</h2>
+          <h2>Review tracking needs setup.</h2>
           <p>Apply the latest SQL migration from <code>supabase/migrations</code> in your Supabase project, then reload this page.</p>
         </section>
       ) : null}
@@ -147,28 +179,17 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
                     <span className="problem-order">{problem.problem_order.toString().padStart(2, "0")}</span>
                     <div className="problem-info">
                       <span className="problem-title">{problem.title}</span>
-                      <div className="problem-meta">
-                        <span className="problem-source">{problem.source}</span>
-                        <span className={`problem-status ${statusClass(Boolean(startedError), Boolean(defencesError), startedProblemIds.has(problem.id), submittedProblemIds.has(problem.id))}`}>
-                          {problemStatus(Boolean(startedError), Boolean(defencesError), startedProblemIds.has(problem.id), submittedProblemIds.has(problem.id))}
-                        </span>
-                      </div>
-                      {startedError ? (
-                        <button className="problem-open-button" disabled type="button">Start unavailable</button>
-                      ) : submittedProblemIds.has(problem.id) ? (
-                        <Link className="problem-open-button" href={`/problems/${problem.id}/defence`}>View your defence</Link>
-                      ) : startedProblemIds.has(problem.id) ? (
-                        defencesError ? (
-                          <button className="problem-open-button" disabled type="button">Defence unavailable</button>
-                        ) : (
-                          <Link className="problem-open-button" href={`/problems/${problem.id}/defence`}>Submit defence</Link>
-                        )
-                      ) : (
-                        <form action={startProblemAction}>
-                          <input name="problemId" type="hidden" value={problem.id} />
-                          <button className="problem-open-button" type="submit">Start and open</button>
-                        </form>
-                      )}
+                      {renderProblemStatusActions({
+                        problem,
+                        startedError: Boolean(startedError),
+                        started: startedProblemIds.has(problem.id),
+                        latestOwnDefence: latestDefenceByPersonProblem.get(`${personId}:${problem.id}`),
+                        latestPartnerDefence: [...latestDefenceByPersonProblem.values()].find(
+                          (defence) => defence.problem_id === problem.id && defence.person_id !== personId,
+                        ),
+                        reviewsByDefenceId,
+                        reviewsUnavailable: Boolean(defencesError || reviewsError),
+                      })}
                     </div>
                   </li>
                 ))}
@@ -183,16 +204,78 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
   );
 }
 
-function problemStatus(startError: boolean, defenceError: boolean, isStarted: boolean, isSubmitted: boolean) {
-  if (startError || (defenceError && isStarted)) return "Unavailable";
-  if (isSubmitted) return "Submitted";
-  return isStarted ? "Started" : "Not started";
-}
+function renderProblemStatusActions({
+  problem,
+  startedError,
+  started,
+  latestOwnDefence,
+  latestPartnerDefence,
+  reviewsByDefenceId,
+  reviewsUnavailable,
+}: {
+  problem: Problem;
+  startedError: boolean;
+  started: boolean;
+  latestOwnDefence: DefenceSummary | undefined;
+  latestPartnerDefence: DefenceSummary | undefined;
+  reviewsByDefenceId: Map<number, ReviewSummary>;
+  reviewsUnavailable: boolean;
+}) {
+  const ownReview = latestOwnDefence ? reviewsByDefenceId.get(latestOwnDefence.id) : undefined;
+  const partnerReview = latestPartnerDefence ? reviewsByDefenceId.get(latestPartnerDefence.id) : undefined;
+  const reviewPending = !reviewsUnavailable && latestOwnDefence && latestPartnerDefence && !partnerReview;
 
-function statusClass(startError: boolean, defenceError: boolean, isStarted: boolean, isSubmitted: boolean) {
-  if (startError || (defenceError && isStarted)) return "problem-status-unavailable";
-  if (isSubmitted) return "problem-status-submitted";
-  return isStarted ? "problem-status-started" : "problem-status-not-started";
+  let status = "Not started";
+  let statusClassName = "problem-status-not-started";
+
+  if (startedError || (reviewsUnavailable && started)) {
+    status = "Unavailable";
+    statusClassName = "problem-status-unavailable";
+  } else if (ownReview?.decision === "accepted") {
+    status = "Accepted";
+    statusClassName = "problem-status-accepted";
+  } else if (ownReview?.decision === "needs_revision") {
+    status = "Needs Revision";
+    statusClassName = "problem-status-needs-revision";
+  } else if (latestOwnDefence) {
+    status = "Submitted";
+    statusClassName = "problem-status-submitted";
+  } else if (started) {
+    status = "Started";
+    statusClassName = "problem-status-started";
+  }
+
+  return (
+    <>
+      <div className="problem-meta">
+        <span className="problem-source">{problem.source}</span>
+        <span className={`problem-status ${statusClassName}`}>{status}</span>
+      </div>
+      {startedError ? (
+        <button className="problem-open-button" disabled type="button">Start unavailable</button>
+      ) : reviewsUnavailable && started ? (
+        <button className="problem-open-button" disabled type="button">Tracking unavailable</button>
+      ) : latestOwnDefence ? (
+        <Link className="problem-open-button" href={`/problems/${problem.id}/defence`}>
+          {ownReview?.decision === "needs_revision" ? "Improve defence" : "View your defence"}
+        </Link>
+      ) : started ? (
+        reviewsUnavailable ? (
+          <button className="problem-open-button" disabled type="button">Defence unavailable</button>
+        ) : (
+          <Link className="problem-open-button" href={`/problems/${problem.id}/defence`}>Submit defence</Link>
+        )
+      ) : (
+        <form action={startProblemAction}>
+          <input name="problemId" type="hidden" value={problem.id} />
+          <button className="problem-open-button" type="submit">Start and open</button>
+        </form>
+      )}
+      {reviewPending ? (
+        <Link className="problem-review-link" href={`/reviews/${latestPartnerDefence.id}`}>Review partner’s defence</Link>
+      ) : null}
+    </>
+  );
 }
 
 function PageHeader() {
