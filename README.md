@@ -31,7 +31,7 @@ Apply each unapplied SQL file in `supabase/migrations` to your Supabase project,
 
 ## Status
 
-Email and password sign-in, the topic roadmap, the problem catalog, per-person problem-start tracking, defence submissions, reviews, derived problem statuses, per-person topic progress, ordered topic unlocking, streaks, fresh notes, and private comparisons are in place. Filters, search, and the roadmap map are not built yet.
+Email and password sign-in, the topic roadmap, the problem catalog, per-person problem-start tracking, defence submissions, reviews, derived problem statuses, per-person topic progress, ordered topic unlocking, streaks, fresh notes, private comparisons, and the dashboard summary are in place. Filters, search, and the roadmap map are not built yet.
 
 ## Documents
 
