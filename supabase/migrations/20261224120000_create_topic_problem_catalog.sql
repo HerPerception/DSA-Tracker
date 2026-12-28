@@ -104,7 +104,7 @@ insert into public.problems (topic_slug, problem_order, title, difficulty, sourc
   ('stack-queue', 7, 'Simplify Path', 'Medium', 'LeetCode', 'https://leetcode.com/problems/simplify-path/'),
   ('stack-queue', 8, 'Balanced Brackets', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/balanced-brackets/problem'),
   ('stack-queue', 9, 'Queue using Two Stacks', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/queue-using-two-stacks/problem'),
-  ('stack-queue', 10, 'Largest Rectangle', 'Hard', 'HackerRank', 'https://www.hackerrank.com/challenges/largest-rectangle/problem'),
+  ('stack-queue', 10, 'Largest Rectangle', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/largest-rectangle/problem'),
 
   ('binary-search', 1, 'Binary Search', 'Easy', 'LeetCode', 'https://leetcode.com/problems/binary-search/'),
   ('binary-search', 2, 'Search Insert Position', 'Easy', 'LeetCode', 'https://leetcode.com/problems/search-insert-position/'),
@@ -158,8 +158,8 @@ insert into public.problems (topic_slug, problem_order, title, difficulty, sourc
   ('recursion-backtracking', 6, 'Word Search', 'Medium', 'LeetCode', 'https://leetcode.com/problems/word-search/'),
   ('recursion-backtracking', 7, 'N-Queens', 'Hard', 'LeetCode', 'https://leetcode.com/problems/n-queens/'),
   ('recursion-backtracking', 8, 'Recursive Digit Sum', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/recursive-digit-sum/problem'),
-  ('recursion-backtracking', 9, 'Crossword Puzzle', 'Hard', 'HackerRank', 'https://www.hackerrank.com/challenges/crossword-puzzle/problem'),
-  ('recursion-backtracking', 10, 'Password Cracker', 'Hard', 'HackerRank', 'https://www.hackerrank.com/challenges/password-cracker/problem'),
+  ('recursion-backtracking', 9, 'Crossword Puzzle', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/crossword-puzzle/problem'),
+  ('recursion-backtracking', 10, 'Password Cracker', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/password-cracker/problem'),
 
   ('heaps', 1, 'Kth Largest Element in an Array', 'Medium', 'LeetCode', 'https://leetcode.com/problems/kth-largest-element-in-an-array/'),
   ('heaps', 2, 'Find Median from Data Stream', 'Hard', 'LeetCode', 'https://leetcode.com/problems/find-median-from-data-stream/'),
@@ -169,7 +169,7 @@ insert into public.problems (topic_slug, problem_order, title, difficulty, sourc
   ('heaps', 6, 'IPO', 'Hard', 'LeetCode', 'https://leetcode.com/problems/ipo/'),
   ('heaps', 7, 'Smallest Range Covering Elements from K Lists', 'Hard', 'LeetCode', 'https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/'),
   ('heaps', 8, 'Jesse and Cookies', 'Easy', 'HackerRank', 'https://www.hackerrank.com/challenges/jesse-and-cookies/problem'),
-  ('heaps', 9, 'QHEAP1', 'Medium', 'HackerRank', 'https://www.hackerrank.com/challenges/qheap1/problem'),
+  ('heaps', 9, 'QHEAP1', 'Easy', 'HackerRank', 'https://www.hackerrank.com/challenges/qheap1/problem'),
   ('heaps', 10, 'Find the Running Median', 'Hard', 'HackerRank', 'https://www.hackerrank.com/challenges/find-the-running-median/problem'),
 
   ('graphs', 1, 'Number of Islands', 'Medium', 'LeetCode', 'https://leetcode.com/problems/number-of-islands/'),
