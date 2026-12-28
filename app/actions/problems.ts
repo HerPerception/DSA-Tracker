@@ -58,6 +58,10 @@ export async function startProblemAction(formData: FormData) {
     problem_id: problem.id,
   });
 
+  if (startError?.code === "42501") {
+    redirect(`/topics/${problem.topic_slug}?start=locked`);
+  }
+
   if (startError && startError.code !== "23505") {
     redirect(`/topics/${problem.topic_slug}?start=error`);
   }

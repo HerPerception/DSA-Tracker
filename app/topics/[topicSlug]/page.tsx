@@ -5,6 +5,7 @@ import { signOutAction } from "@/app/actions/auth";
 import { startProblemAction } from "@/app/actions/problems";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getTopicProgress } from "@/lib/topic-progress";
 
 type TopicPageProps = {
   params: Promise<{ topicSlug: string }>;
@@ -79,6 +80,20 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
     notFound();
   }
 
+  const { data: allTopicProgress, error: progressError } = await getTopicProgress(supabase, personId);
+  if (progressError || !allTopicProgress) {
+    return <SetupMessage />;
+  }
+
+  const topicProgress = allTopicProgress.find((item) => item.slug === topic.slug);
+  if (!topicProgress) {
+    notFound();
+  }
+
+  if (!topicProgress.unlocked) {
+    return <LockedTopicPage title={topic.title} topicOrder={topic.topic_order} />;
+  }
+
   const { data, error: problemsError } = await supabase
     .from("problems")
     .select("id, problem_order, title, difficulty, source, url")
@@ -136,8 +151,33 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
         <p className="problem-count">{problems.length} practice problems</p>
       </section>
 
+      <section className="topic-progress-panel" aria-label="Your topic progress">
+        <div className="topic-progress-heading">
+          <h2>{topicProgress.complete ? "Topic accepted" : "Your progress"}</h2>
+          <span>{topicProgress.acceptedCount} of {topicProgress.problemCount} accepted · {topicProgress.percent}%</span>
+        </div>
+        <div
+          className="topic-progress-track"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={topicProgress.problemCount}
+          aria-valuenow={topicProgress.acceptedCount}
+          aria-label={`${topic.title} accepted problems`}
+        >
+          <span style={{ width: `${topicProgress.percent}%` }} />
+        </div>
+      </section>
+      {topicProgress.blocked ? (
+        <p className="topic-blocked-message" role="status">
+          Your submitted defences are waiting for review. The next topic unlocks when all your problems here are accepted.
+        </p>
+      ) : null}
+
       {query.start === "error" ? (
         <p className="form-message" role="alert">We couldn’t record that start. Please try again.</p>
+      ) : null}
+      {query.start === "locked" ? (
+        <p className="form-message" role="alert">This topic is still locked. Accept every problem in the previous topic first.</p>
       ) : null}
       {query.submitted === "1" ? (
         <p className="submission-confirmation" role="status">Your defence has been submitted.</p>
@@ -286,5 +326,32 @@ function PageHeader() {
         <button className="sign-out-button" type="submit">Sign out</button>
       </form>
     </header>
+  );
+}
+
+function LockedTopicPage({ title, topicOrder }: { title: string; topicOrder: number }) {
+  return (
+    <main className="app-shell">
+      <PageHeader />
+      <section className="catalog-message topic-locked-message" role="status">
+        <p className="eyebrow">Topic {topicOrder} · Locked</p>
+        <h1>{title} is not open yet.</h1>
+        <p className="intro">Accept every problem in the previous topic to unlock this one.</p>
+        <Link className="back-link" href="/">Back to your roadmap</Link>
+      </section>
+    </main>
+  );
+}
+
+function SetupMessage() {
+  return (
+    <main className="app-shell">
+      <PageHeader />
+      <section className="catalog-message" role="alert">
+        <h1>Progress tracking needs setup.</h1>
+        <p>Apply the latest SQL migration from <code>supabase/migrations</code> in your Supabase project, then reload this page.</p>
+        <Link className="back-link" href="/">Back to the roadmap</Link>
+      </section>
+    </main>
   );
 }

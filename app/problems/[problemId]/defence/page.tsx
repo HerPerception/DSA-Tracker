@@ -5,6 +5,7 @@ import { signOutAction } from "@/app/actions/auth";
 import { submitDefenceAction } from "@/app/actions/defences";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getTopicProgress } from "@/lib/topic-progress";
 
 type DefencePageProps = {
   params: Promise<{ problemId: string }>;
@@ -59,6 +60,15 @@ export default async function DefencePage({ params, searchParams }: DefencePageP
 
   if (!problem) {
     notFound();
+  }
+
+  const { data: progress, error: progressError } = await getTopicProgress(supabase, personId);
+  if (progressError || !progress) {
+    return <SetupMessage />;
+  }
+
+  if (!progress.find((topic) => topic.slug === problem.topic_slug)?.unlocked) {
+    redirect(`/topics/${problem.topic_slug}`);
   }
 
   const { data: started, error: startedError } = await supabase
