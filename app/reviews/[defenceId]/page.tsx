@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { signOutAction } from "@/app/actions/auth";
+import { AppHeader } from "@/app/components/app-header";
 import { submitReviewAction } from "@/app/actions/reviews";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -126,7 +126,7 @@ export default async function ReviewPage({ params, searchParams }: ReviewPagePro
 
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
-      <PageHeader />
+      <AppHeader />
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/">Roadmap</Link>
         <span aria-hidden="true">/</span>
@@ -207,21 +207,10 @@ export default async function ReviewPage({ params, searchParams }: ReviewPagePro
   );
 }
 
-function PageHeader() {
-  return (
-    <header className="app-header">
-      <Link className="brand-link" href="/">DSA Practice Tracker</Link>
-      <form action={signOutAction}>
-        <button className="sign-out-button" type="submit">Sign out</button>
-      </form>
-    </header>
-  );
-}
-
 function SetupMessage() {
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
-      <PageHeader />
+      <AppHeader />
       <section className="catalog-message" role="alert">
         <h1>Review tracking needs setup.</h1>
         <p>Apply the latest SQL migration from <code>supabase/migrations</code> in your Supabase project, then reload this page.</p>

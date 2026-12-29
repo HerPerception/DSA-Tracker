@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { signOutAction } from "@/app/actions/auth";
+import { AppHeader } from "@/app/components/app-header";
 import { addPracticeNoteAction } from "@/app/actions/notes";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -90,7 +90,7 @@ export default async function PracticeNotePage({ params, searchParams }: NotePag
 
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
-      <PageHeader />
+      <AppHeader />
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/">Roadmap</Link>
         <span aria-hidden="true">/</span>
@@ -154,21 +154,10 @@ function formatLagosDate(value: string) {
   }).format(new Date(value));
 }
 
-function PageHeader() {
-  return (
-    <header className="app-header">
-      <Link className="brand-link" href="/">DSA Practice Tracker</Link>
-      <form action={signOutAction}>
-        <button className="sign-out-button" type="submit">Sign out</button>
-      </form>
-    </header>
-  );
-}
-
 function SetupMessage() {
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
-      <PageHeader />
+      <AppHeader />
       <section className="catalog-message" role="alert">
         <h1>Practice notes need setup.</h1>
         <p>Apply the latest SQL migration from <code>supabase/migrations</code> in your Supabase project, then reload this page.</p>
