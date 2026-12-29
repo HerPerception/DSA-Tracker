@@ -23,7 +23,7 @@ type ReviewRow = { defence_id: number; decision: "accepted" | "needs_revision" }
 export async function getTopicProgress(supabase: SupabaseClient, personId: string) {
   const [topicsResult, problemsResult, startedResult, defencesResult] = await Promise.all([
     supabase.from("topics").select("slug, phase, phase_order, topic_order, title, summary").order("topic_order"),
-    supabase.from("problems").select("id, topic_slug"),
+    supabase.from("problems").select("id, topic_slug").eq("is_active", true),
     supabase.from("started").select("problem_id").eq("person_id", personId),
     supabase
       .from("defences")

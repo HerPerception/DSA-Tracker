@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { TitleSearchInput } from "@/app/components/title-search-input";
 import { signOutAction } from "@/app/actions/auth";
 import { startProblemAction } from "@/app/actions/problems";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +35,7 @@ const problemStatusOptions: Array<{ value: ProblemStatusKey; label: string }> = 
 type Problem = {
   id: number;
   problem_order: number;
+  is_active: boolean;
   title: string;
   difficulty: "Easy" | "Medium" | "Hard";
   source: "LeetCode" | "HackerRank";
@@ -115,11 +117,12 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
 
   const { data, error: problemsError } = await supabase
     .from("problems")
-    .select("id, problem_order, title, difficulty, source, url")
+    .select("id, problem_order, is_active, title, difficulty, source, url")
     .eq("topic_slug", topicSlug)
     .order("problem_order");
 
   const problems = (data ?? []) as Problem[];
+  const activeProblems = problems.filter((problem) => problem.is_active);
   const { data: startedRows, error: startedError } = await supabase
     .from("started")
     .select("problem_id")
@@ -152,7 +155,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
   const selectedSource = (["LeetCode", "HackerRank"] as const).find((value) => value === query.source);
   const selectedStatus = problemStatusOptions.find((option) => option.value === query.status)?.value;
   const reviewsUnavailable = Boolean(defencesError || reviewsError);
-  const visibleProblems = problems.filter((problem) => {
+  const visibleProblems = activeProblems.filter((problem) => {
     if (searchTerm && !problem.title.toLocaleLowerCase().includes(searchTerm.toLocaleLowerCase())) {
       return false;
     }
@@ -188,6 +191,13 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
       problems: visibleProblems.filter((problem) => problem.difficulty === difficulty),
     }))
     .filter((group) => group.problems.length > 0);
+  const archivedProblems = problems.filter((problem) => {
+    if (problem.is_active) return false;
+    return startedProblemIds.has(problem.id) || [...latestDefenceByPersonProblem.values()].some(
+      (defence) => defence.problem_id === problem.id,
+    );
+  });
+  const activeOrderById = new Map(activeProblems.map((problem, index) => [problem.id, index + 1]));
 
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
@@ -202,7 +212,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
         <p className="eyebrow">Phase {topic.phase_order}: {topic.phase}</p>
         <h1 id="page-title">{topic.title}</h1>
         <p className="intro">{topic.summary}</p>
-        <p className="problem-count">{problems.length} practice problems</p>
+        <p className="problem-count">{activeProblems.length} practice problems</p>
       </section>
 
       <section className="topic-progress-panel" aria-label="Your topic progress">
@@ -243,13 +253,11 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
       <form className="problem-filter-form" method="get">
         <label className="problem-filter-search" htmlFor="problem-search">
           <span>Search problems</span>
-          <input
-            autoComplete="off"
-            id="problem-search"
-            maxLength={100}
-            name="search"
-            placeholder="Search by title"
-            type="search"
+          <TitleSearchInput
+            key={searchTerm}
+            difficulty={selectedDifficulty}
+            source={selectedSource}
+            status={selectedStatus}
             value={searchTerm}
           />
         </label>
@@ -285,7 +293,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
         </div>
       </form>
       <p className="problem-filter-count" role="status">
-        Showing {visibleProblems.length} of {problems.length} problems
+        Showing {visibleProblems.length} of {activeProblems.length} problems
       </p>
 
       {startedError ? (
@@ -318,7 +326,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
               <ol className="problem-list">
                 {group.problems.map((problem) => (
                   <li className="problem-row" key={problem.id}>
-                    <span className="problem-order">{problem.problem_order.toString().padStart(2, "0")}</span>
+                    <span className="problem-order">{activeOrderById.get(problem.id)?.toString().padStart(2, "0")}</span>
                     <div className="problem-info">
                       <span className="problem-title">{problem.title}</span>
                       {renderProblemStatusActions({
@@ -339,11 +347,39 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
             </section>
           ))}
         </div>
-      ) : problems.length ? (
+      ) : activeProblems.length ? (
         <p className="catalog-message">No problems match those search and filter choices. <Link href={`/topics/${topic.slug}`}>Clear filters</Link>.</p>
       ) : (
         <p className="catalog-message">No problems have been added to this topic yet.</p>
       )}
+
+      {archivedProblems.length ? (
+        <details className="archived-problems">
+          <summary>Archived exercises with your activity ({archivedProblems.length})</summary>
+          <p>Your previous starts, defences, and reviews are preserved here. These exercises no longer count toward topic progress.</p>
+          <ol className="problem-list">
+            {archivedProblems.map((problem) => (
+              <li className="problem-row" key={problem.id}>
+                <span className="problem-order">—</span>
+                <div className="problem-info">
+                  <span className="problem-title">{problem.title}</span>
+                  {renderProblemStatusActions({
+                    problem,
+                    startedError: Boolean(startedError),
+                    started: startedProblemIds.has(problem.id),
+                    latestOwnDefence: latestDefenceByPersonProblem.get(`${personId}:${problem.id}`),
+                    latestPartnerDefence: [...latestDefenceByPersonProblem.values()].find(
+                      (defence) => defence.problem_id === problem.id && defence.person_id !== personId,
+                    ),
+                    reviewsByDefenceId,
+                    reviewsUnavailable,
+                  })}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
     </main>
   );
 }
