@@ -929,6 +929,23 @@ a.roadmap-topic-card:hover {
   list-style: none;
 }
 
+.archived-problems {
+  margin-top: 1.5rem;
+  color: var(--muted);
+}
+
+.archived-problems summary {
+  width: fit-content;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.archived-problems > p {
+  max-width: 48rem;
+  line-height: 1.5;
+}
+
 .problem-row {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr);
