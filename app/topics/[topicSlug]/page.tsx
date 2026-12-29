@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { TitleSearchInput } from "@/app/components/title-search-input";
-import { signOutAction } from "@/app/actions/auth";
+import { AppHeader } from "@/app/components/app-header";
 import { startProblemAction } from "@/app/actions/problems";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -86,7 +86,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
   if (topicError) {
     return (
       <main className="app-shell" id="main-content" tabIndex={-1}>
-        <PageHeader />
+        <AppHeader />
         <section className="catalog-message" role="alert">
           <p className="eyebrow">Catalog unavailable</p>
           <h1>We couldn’t load this topic.</h1>
@@ -201,7 +201,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
 
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
-      <PageHeader />
+      <AppHeader />
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/">Roadmap</Link>
         <span aria-hidden="true">/</span>
@@ -481,21 +481,10 @@ function getProblemState({
   return { value: "not-started", label: "Not started", className: "problem-status-not-started" };
 }
 
-function PageHeader() {
-  return (
-    <header className="app-header">
-      <Link className="brand-link" href="/">DSA Practice Tracker</Link>
-      <form action={signOutAction}>
-        <button className="sign-out-button" type="submit">Sign out</button>
-      </form>
-    </header>
-  );
-}
-
 function LockedTopicPage({ title, topicOrder }: { title: string; topicOrder: number }) {
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
-      <PageHeader />
+      <AppHeader />
       <section className="catalog-message topic-locked-message" role="status">
         <p className="eyebrow">Topic {topicOrder} · Locked</p>
         <h1>{title} is not open yet.</h1>
@@ -509,7 +498,7 @@ function LockedTopicPage({ title, topicOrder }: { title: string; topicOrder: num
 function SetupMessage() {
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
-      <PageHeader />
+      <AppHeader />
       <section className="catalog-message" role="alert">
         <h1>Progress tracking needs setup.</h1>
         <p>Apply the latest SQL migration from <code>supabase/migrations</code> in your Supabase project, then reload this page.</p>

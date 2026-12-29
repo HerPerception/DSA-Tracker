@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { signOutAction } from "@/app/actions/auth";
+import { AppHeader } from "@/app/components/app-header";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getReviewQueueSummary } from "@/lib/review-queue";
@@ -50,12 +50,7 @@ export default async function Home() {
   if (error) {
     return (
       <main className="app-shell" id="main-content" tabIndex={-1}>
-        <header className="app-header">
-          <Link className="brand-link" href="/">DSA Practice Tracker</Link>
-          <form action={signOutAction}>
-            <button className="sign-out-button" type="submit">Sign out</button>
-          </form>
-        </header>
+        <AppHeader />
         <section className="catalog-message" aria-labelledby="page-title">
           <p className="eyebrow">Progress unavailable</p>
           <h1 id="page-title">We couldn’t load your roadmap progress.</h1>
@@ -86,12 +81,7 @@ export default async function Home() {
 
   return (
     <main className="app-shell" id="main-content" tabIndex={-1}>
-      <header className="app-header">
-        <Link className="brand-link" href="/">DSA Practice Tracker</Link>
-        <form action={signOutAction}>
-          <button className="sign-out-button" type="submit">Sign out</button>
-        </form>
-      </header>
+      <AppHeader />
 
       <section className="roadmap-intro" aria-labelledby="page-title">
         <p className="eyebrow">Your practice dashboard</p>

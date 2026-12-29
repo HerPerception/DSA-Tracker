@@ -193,6 +193,24 @@ h1 {
   border-bottom: 1px solid var(--line);
 }
 
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.account-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.55rem;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-underline-offset: 0.18em;
+}
+
 .brand-link {
   color: var(--ink);
   font-size: 1rem;
@@ -201,7 +219,7 @@ h1 {
 }
 
 .app-header .sign-out-button {
-  min-height: 2.4rem;
+  min-height: 2.75rem;
   margin: 0;
   padding: 0.5rem 0.85rem;
   font-size: 0.88rem;
@@ -1060,6 +1078,29 @@ a.roadmap-topic-card:hover {
   max-width: 54rem;
 }
 
+.password-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 32rem;
+}
+
+.password-form .defence-field {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.password-form input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #b8c5bb;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
 .defence-field,
 .defence-answer {
   display: grid;
@@ -1385,7 +1426,14 @@ a.roadmap-topic-card:hover {
   }
 
   .app-header {
-    gap: 0.5rem;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .account-actions {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .brand-link {
